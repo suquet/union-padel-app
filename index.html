@@ -3666,22 +3666,28 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     }
     var open = qIsOpen(r), ms = Q.markets.filter(function (m) { return m.round_id === r.id; });
     var mine = Q.bets.filter(function (b) { return b.round_id === r.id && b.status !== "anulada"; });
-    h += qCard('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="hd" style="font-size:12px;letter-spacing:1.4px;color:' + C.muted + '">' + (r.session_type === "lunes" ? "LUNES · COURT X" : "MIÉRCOLES · THE DISTRICT") + '</div><span style="font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:20px;font-weight:800;background:' + (open ? "rgba(87,208,140,.15)" : "rgba(255,107,107,.15)") + ';color:' + (open ? C.good : C.danger) + '">' + (open ? "ABIERTA" : "CERRADA") + '</span></div><div style="font-size:12px;color:' + C.muted + ';margin-top:6px;line-height:1.45">' + (open ? "Cierra " + qFmtClose(r.closes_at).replace(/\.$/, "") + ". " : "Ya no se puede apostar. ") + 'Te quedan ' + Math.max(0, 3 - mine.length) + ' de 3 apuestas. Las monedas son de juego, no valen dinero.</div>', "border-color:" + C.accent);
+    h += qCard('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="hd" style="font-size:12px;letter-spacing:1.4px;color:' + C.muted + '">' + (r.session_type === "lunes" ? "LUNES · COURT X" : "MIÉRCOLES · THE DISTRICT") + '</div><span style="font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:20px;font-weight:800;background:' + (open ? "rgba(87,208,140,.15)" : "rgba(255,107,107,.15)") + ';color:' + (open ? C.good : C.danger) + '">' + (open ? "ABIERTA" : "CERRADA") + '</span></div><div style="font-size:12px;color:' + C.muted + ';margin-top:6px;line-height:1.45">' + (open ? "Cierra " + qFmtClose(r.closes_at).replace(/\.$/, "") + ". " : "Ya no se puede apostar. ") + 'Puedes cambiar o quitar tus apuestas hasta que cierre. Las monedas son de juego, no valen dinero.</div>', "border-color:" + C.accent);
     if (Q.msg) h += '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:' + C.panel2 + ';border:1px solid ' + C.line + ';font-size:12.5px">' + esc(Q.msg) + '</div>';
     ms.forEach(function (m, idx) {
       var me = state.player && state.player.id, blocked = (m.blocked_ids || []).indexOf(me) >= 0;
       var myBet = Q.bets.filter(function (b) { return b.market_id === m.id && b.status !== "anulada"; })[0];
       var inner = '<div class="hd" style="font-size:12px;letter-spacing:1.2px;color:' + C.muted + ';margin-bottom:8px">PREDICCIÓN ' + (idx + 1) + ' · ' + esc(m.title).toUpperCase() + '</div>';
+      var optsAll = m.options || [], optsShow = optsAll;
       if (blocked) {
-        h += qCard('<div style="font-size:11px;letter-spacing:1.2px;color:' + C.muted + ';font-weight:700;margin-bottom:6px">' + esc(m.title).toUpperCase() + ' · NO DISPONIBLE</div><div style="font-size:12.5px;color:' + C.muted + '">🔒 Juegas en esta cancha, así que no puedes apostar aquí. Así nadie influye en su propio juego.</div>', "opacity:.65");
-        return;
+        // En tu propia cancha solo puedes apostar A FAVOR de ti
+        optsShow = optsAll.filter(function (o) { return (m.kind === "cancha_ganador" && o.key === me) || (m.kind === "si_no" && m.target_player_id === me && o.key === "si"); });
+        if (!optsShow.length) {
+          h += qCard('<div style="font-size:11px;letter-spacing:1.2px;color:' + C.muted + ';font-weight:700;margin-bottom:6px">' + esc(m.title).toUpperCase() + ' · NO DISPONIBLE</div><div style="font-size:12.5px;color:' + C.muted + '">🔒 Juegas en esta cancha. Aquí solo puedes apostar por ti, no por tus rivales ni en tu contra.</div>', "opacity:.65");
+          return;
+        }
+        inner += '<div style="font-size:11.5px;color:' + C.muted + ';margin-bottom:6px">Juegas en esta cancha: solo puedes apostar por ti.</div>';
       }
       if (myBet) {
-        inner += '<div style="padding:10px;border-radius:10px;background:rgba(214,242,60,.10);border:1px solid ' + C.accent + ';font-size:13px">Tu apuesta: <b>' + esc(qOptLabel(m, myBet.option_key)) + '</b><div style="font-size:11.5px;color:' + C.muted + ';margin-top:3px">' + myBet.stake + ' 🪙 · x' + Number(myBet.mult).toFixed(1) + ' · pagaría ' + Math.floor(myBet.stake * myBet.mult) + '</div></div>';
+        inner += '<div style="padding:10px;border-radius:10px;background:rgba(214,242,60,.10);border:1px solid ' + C.accent + ';font-size:13px">Tu apuesta: <b>' + esc(qOptLabel(m, myBet.option_key)) + '</b><div style="font-size:11.5px;color:' + C.muted + ';margin-top:3px">' + myBet.stake + ' 🪙 · x' + Number(myBet.mult).toFixed(1) + ' · pagaría ' + Math.floor(myBet.stake * myBet.mult) + '</div></div>' + (open ? '<button onclick="QuinActions.unbet(\'' + m.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.text + ';font-weight:700;font-size:12px;cursor:pointer">↩️ Quitar y cambiar apuesta (te devolvemos las monedas)</button>' : "");
         h += qCard(inner); return;
       }
       var sel = Q.sel[m.id] || { opt: null, stake: 25 };
-      (m.options || []).forEach(function (o) {
+      optsShow.forEach(function (o) {
         var on = sel.opt === o.key;
         inner += '<div ' + (open ? 'onclick="QuinActions.pick(\'' + m.id + '\',\'' + String(o.key).replace(/'/g, "\\'") + '\')"' : "") + ' style="cursor:' + (open ? "pointer" : "default") + ';display:flex;align-items:center;gap:8px;padding:10px;border:1px solid ' + (on ? C.accent : C.line) + ';border-radius:10px;margin-top:6px;background:' + (on ? "rgba(214,242,60,.10)" : C.panel2) + ';font-size:13px"><span>' + esc(o.label) + '</span><span class="mono" style="margin-left:auto;font-weight:800;color:' + C.accent + '">x' + Number(o.mult).toFixed(1) + '</span></div>';
       });
@@ -3690,8 +3696,8 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
           var on = sel.stake === n;
           return '<button onclick="QuinActions.stake(\'' + m.id + '\',' + n + ')" style="flex:1;padding:8px 0;border-radius:8px;border:1px solid ' + (on ? "#F2C14E" : C.line) + ';background:' + (on ? "rgba(242,193,78,.12)" : "transparent") + ';color:' + (on ? "#F2C14E" : C.text) + ';font-weight:700;font-size:12.5px;cursor:pointer">' + n + '</button>';
         }).join("") + '</div>';
-        var pick = sel.opt ? (m.options || []).filter(function (o) { return o.key === sel.opt; })[0] : null;
-        var can = !!pick && !Q.busy && mine.length < 3 && Q.wallet && Q.wallet.balance >= sel.stake;
+        var pick = sel.opt ? optsShow.filter(function (o) { return o.key === sel.opt; })[0] : null;
+        var can = !!pick && !Q.busy && Q.wallet && Q.wallet.balance >= sel.stake;
         inner += '<button ' + (can ? 'onclick="QuinActions.bet(\'' + m.id + '\')"' : "disabled") + ' style="width:100%;margin-top:10px;padding:11px;border-radius:10px;border:' + (can ? "none" : "1px solid " + C.line) + ';background:' + (can ? C.accent : "transparent") + ';color:' + (can ? C.bg : C.muted) + ';font-weight:800;font-size:13px;cursor:' + (can ? "pointer" : "default") + '">' + (pick ? "Apostar " + sel.stake + " 🪙 · ganas " + Math.floor(sel.stake * pick.mult) + " si acierta" : "Elige una opción") + '</button>';
       }
       h += qCard(inner);
@@ -3764,7 +3770,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     h += group("name_color", "🎨 COLOR DE TU NOMBRE", "Tu nombre se ve de ese color en el ranking.");
     h += group("name_title", "🎖 TÍTULO", "Una frase bajo tu nombre en tu perfil y en la tabla.");
     h += group("frame", "🖼 MARCO DE PERFIL", "Un aro alrededor de tu avatar en el perfil.");
-    h += qCard('<div class="hd" style="font-size:12px;letter-spacing:1.3px;color:' + C.muted + ';margin-bottom:6px">REGLAS RÁPIDAS</div><div style="font-size:12.5px;line-height:1.6">• Empiezas con 100 🪙 y recibes 40 🪙 cada semana.<br>• Máximo 3 predicciones por jornada y de 10 a 50 🪙 por apuesta.<br>• No puedes apostar en tu propia cancha.<br>• Si te quedas casi sin monedas y sin apuestas pendientes, recibes un rescate de 30 🪙.<br>• La tabla de temporada cuenta lo que ganaste apostando, aunque lo gastes en la tienda.<br>• Las monedas son de juego: no se compran ni valen dinero real.</div>');
+    h += qCard('<div class="hd" style="font-size:12px;letter-spacing:1.3px;color:' + C.muted + ';margin-bottom:6px">REGLAS RÁPIDAS</div><div style="font-size:12.5px;line-height:1.6">• Empiezas con 100 🪙 y recibes 40 🪙 cada semana.<br>• Una apuesta por predicción, de 10 a 50 🪙. Puedes hacer todas las que haya.<br>• Puedes cambiar o quitar una apuesta hasta que cierre la jornada.<br>• En tu propia cancha solo puedes apostar por ti, nunca en contra ni por tus rivales.<br>• Si te quedas casi sin monedas y sin apuestas pendientes, recibes un rescate de 30 🪙.<br>• La tabla de temporada cuenta lo que ganaste apostando, aunque lo gastes en la tienda.<br>• Las monedas son de juego: no se compran ni valen dinero real.</div>');
     return h;
   }
   function renderQuiniela() {
@@ -3821,6 +3827,14 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
         delete Q.sel[mid]; Q.msg = "✅ Apuesta registrada. Mucha suerte."; try { useCount("events", "quiniela_apuesta"); } catch (e) {}
         qLoad(true);
       }).catch(function (e) { Q.busy = false; Q.msg = "No se pudo apostar. Revisa tu conexión."; render(); });
+    },
+    unbet: function (mid) {
+      var Q = qState(); if (Q.busy) return; Q.busy = true; Q.msg = ""; render();
+      sb.rpc("quiniela_cancel_bet", { p_market: mid }).then(function (r) {
+        Q.busy = false;
+        if (r.error) { Q.msg = r.error.message || "No se pudo quitar la apuesta."; render(); return; }
+        Q.msg = "Apuesta quitada. Te devolvimos tus monedas."; qLoad(true);
+      }).catch(function () { Q.busy = false; Q.msg = "No se pudo quitar la apuesta. Revisa tu conexión."; render(); });
     },
     buy: function (id) {
       var Q = qState(); if (Q.busy) return; Q.busy = true; render();
