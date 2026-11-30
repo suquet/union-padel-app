@@ -3525,7 +3525,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   function qLoad(force) {
     var Q = qState(); if (Q.loading || (Q.loaded && !force)) return;
     Q.loading = true;
-    sb.rpc("quiniela_claim").then(function (r) {
+    loadAllSessions().then(function () { return sb.rpc("quiniela_claim"); }).then(function (r) {
       if (r.error) throw r.error;
       Q.wallet = r.data;
       return sb.from("quiniela_rounds").select("*").order("session_date", { ascending: false }).limit(12);
@@ -3545,7 +3545,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       Q.markets = a[0].data || []; Q.bets = a[1].data || []; Q.shop = a[2].data || [];
       Q.owned = {}; (a[3].data || []).forEach(function (x) { Q.owned[x.item_id] = true; });
       Q.board = { semana: a[4].data || [], temporada: a[5].data || [] };
-      Q.loaded = true; Q.loading = false; Q.err = ""; render();
+      Q.loaded = true; Q.loading = false; Q.err = ""; render(); qAutoSyncStart();
     }).catch(function (e) {
       Q.loading = false; Q.loaded = true;
       var m = String(e && (e.message || e) || "");
@@ -3637,9 +3637,48 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   // Predicciones que faltan para las canchas actuales (comparadas con las de la quiniela abierta)
   function qNewMarkets(type, rid) {
     var Q = qState(), cur = qBuildMarkets(type), have = Q.markets.filter(function (m) { return m.round_id === rid && m.status !== "anulado"; });
-    var keyOf = function (m) { return m.kind + ":" + (m.target_player_id || "") + ":" + (m.blocked_ids || []).slice().sort().join(","); };
-    var haveKeys = {}; have.forEach(function (m) { haveKeys[keyOf(m)] = true; });
-    return cur.filter(function (m) { return !haveKeys[keyOf(m)]; });
+    var haveKeys = {}; have.forEach(function (m) { haveKeys[qMKey(m)] = true; });
+    return cur.filter(function (m) { return !haveKeys[qMKey(m)]; });
+  }
+  function qMKey(m) { return m.kind + ":" + (m.target_player_id || "") + ":" + (m.blocked_ids || []).slice().sort().join(","); }
+  // Llaves de las predicciones que corresponden a las canchas reales ahora (null si aún no hay datos confiables)
+  function qCurKeys(type) {
+    try {
+      if (!getConfirmed(type).length) return null;
+      var cur = qBuildMarkets(type); if (!cur.length) return null;
+      var o = {}; cur.forEach(function (m) { o[qMKey(m)] = true; }); return o;
+    } catch (e) { return null; }
+  }
+  function qStaleMarkets(round) {
+    var Q = qState(), keys = qCurKeys(round.session_type); if (!keys) return [];
+    return Q.markets.filter(function (m) { return m.round_id === round.id && m.status === "abierto" && !keys[qMKey(m)]; });
+  }
+  // Sincroniza solo cuando hay un admin con el app abierto (requiere ver el mismo cambio dos veces seguidas)
+  function qAutoSync() {
+    var Q = qState(); if (!state.isAdmin || !Q.loaded || Q.busy || Q.err) return;
+    loadAllSessions().then(function () {
+      var open = Q.rounds.filter(qIsOpen), jobs = [];
+      open.forEach(function (r) {
+        var stale = qStaleMarkets(r), nw = qNewMarkets(r.session_type, r.id);
+        if (stale.length || nw.length) jobs.push({ r: r, stale: stale, nw: nw });
+      });
+      var sig = jobs.map(function (j) { return j.r.id + ":" + j.stale.map(function (m) { return m.id; }).join(",") + ":" + j.nw.map(qMKey).join("|"); }).join(";");
+      if (!sig) { Q.syncSig = ""; return; }
+      if (Q.syncSig !== sig) { Q.syncSig = sig; return; }      // primera vez que se ve: esperar a confirmarlo
+      Q.syncSig = ""; Q.busy = true;
+      return Promise.all(jobs.map(function (j) {
+        return sb.rpc("quiniela_admin_sync", { p_round: j.r.id, p_void: j.stale.map(function (m) { return m.id; }), p_new: j.nw });
+      })).then(function (rs) {
+        Q.busy = false; var bad = rs.filter(function (x) { return x.error; })[0];
+        if (!bad) Q.msg = "🔄 Quiniela sincronizada con las canchas actuales."; else Q.msg = bad.error.message;
+        qLoad(true);
+      });
+    }).catch(function () { Q.busy = false; });
+  }
+  function qAutoSyncStart() {
+    var Q = qState(); if (Q.syncTimer || !state.isAdmin) return;
+    Q.syncTimer = setInterval(qAutoSync, 60000);
+    setTimeout(qAutoSync, 5000);
   }
   function qFmtClose(iso) {
     try { return new Date(iso).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" }); } catch (e) { return ""; }
@@ -3681,6 +3720,11 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       var inner = '<div class="hd" style="font-size:12px;letter-spacing:1.2px;color:' + C.muted + ';margin-bottom:8px">PREDICCIÓN ' + (idx + 1) + ' · ' + esc(m.title).toUpperCase() + '</div>';
       if (m.status === "anulado") {
         h += qCard('<div style="font-size:11px;letter-spacing:1.2px;color:' + C.muted + ';font-weight:700;margin-bottom:6px">' + esc(m.title).toUpperCase() + ' · ANULADA</div><div style="font-size:12.5px;color:' + C.muted + ';line-height:1.45">↩️ Cambió una cancha, así que esta predicción se anuló' + (myBet ? ' y te devolvimos tus monedas' : '') + '.</div>', "opacity:.65");
+        return;
+      }
+      var curKeys = qCurKeys(r.session_type);
+      if (curKeys && !curKeys[qMKey(m)] && m.status === "abierto") {
+        h += qCard('<div style="font-size:11px;letter-spacing:1.2px;color:' + C.muted + ';font-weight:700;margin-bottom:6px">' + esc(m.title).toUpperCase() + ' · ACTUALIZANDO</div><div style="font-size:12.5px;color:' + C.muted + ';line-height:1.45">⏳ Cambiaron los jugadores de esta cancha. Se está actualizando la predicción' + (myBet ? '; si cambia, te devolvemos tus monedas' : '') + '.</div>', "opacity:.65");
         return;
       }
       var optsAll = m.options || [], optsShow = optsAll;
@@ -3804,9 +3848,10 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       if (round) {
         inner += '<div style="font-size:12px;color:' + C.muted + ';margin-top:4px">Estado: <b style="color:' + C.text + '">' + (round.status === "liquidada" ? "liquidada" : qIsOpen(round) ? "abierta" : "cerrada, falta liquidar") + '</b> · cierra ' + qFmtClose(round.closes_at) + '</div>';
         if (qIsOpen(round)) {
+          inner += '<div style="font-size:11.5px;color:' + C.muted + ';margin-top:6px;line-height:1.4">Se sincroniza sola con las canchas reales cada minuto mientras tengas el app abierto. Si alguien cancela, se anula y se devuelve al instante.</div>';
           var nm = qNewMarkets(type, round.id);
           if (nm.length) inner += '<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(242,193,78,.10);border:1px solid #F2C14E;font-size:12.5px;line-height:1.45">⚠️ Las canchas cambiaron desde que abriste la quiniela. Faltan ' + nm.length + ' predicción(es) para las canchas actuales:<br><span style="color:' + C.muted + '">' + nm.map(function (m) { return esc(m.title); }).join(" · ") + '</span><button onclick="QuinActions.adminAddMarkets(\'' + type + '\',\'' + round.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:none;background:#F2C14E;color:' + C.bg + ';font-weight:800;font-size:12.5px;cursor:pointer">➕ Agregar predicciones nuevas</button></div>';
-          inner += '<button onclick="QuinActions.adminCheck()" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.text + ';font-weight:700;font-size:12px;cursor:pointer">🔄 Revisar cambios ahora (si alguien canceló, se devuelven sus apuestas)</button>';
+          inner += '<button onclick="QuinActions.adminCheck()" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.text + ';font-weight:700;font-size:12px;cursor:pointer">🔄 Revisar y sincronizar ahora</button>';
         }
         if (round.status !== "liquidada") inner += '<button onclick="QuinActions.adminSettle(\'' + round.id + '\')" style="width:100%;margin-top:10px;padding:10px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:800;font-size:13px;cursor:pointer">💰 Liquidar (pagar según resultados)</button>';
         inner += '<button onclick="QuinActions.adminCancel(\'' + round.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';font-weight:700;font-size:12px;cursor:pointer">Cancelar y devolver las monedas</button>';
@@ -3840,6 +3885,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       sb.rpc("quiniela_place_bet", { p_market: mid, p_option: s2.opt, p_stake: s2.stake }).then(function (r) {
         Q.busy = false;
         if (r.error) { Q.msg = r.error.message || "No se pudo apostar."; render(); return; }
+        if (r.data && r.data.ok === false) { Q.msg = r.data.error || "No se pudo apostar."; qLoad(true); return; }
         delete Q.sel[mid]; Q.msg = "✅ Apuesta registrada. Mucha suerte."; try { useCount("events", "quiniela_apuesta"); } catch (e) {}
         qLoad(true);
       }).catch(function (e) { Q.busy = false; Q.msg = "No se pudo apostar. Revisa tu conexión."; render(); });
@@ -3876,12 +3922,13 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
         Q.busy = false; Q.msg = r.error ? r.error.message : "✅ Quiniela abierta con " + mk.length + " predicciones."; qLoad(true);
       }).catch(function () { Q.busy = false; Q.msg = "No se pudo abrir la quiniela."; render(); });
     },
+    adminSyncNow: function () { var Q = qState(); Q.syncSig = "x"; qAutoSync(); setTimeout(qAutoSync, 600); },
     adminCheck: function () {
       var Q = qState(); if (Q.busy) return; Q.busy = true; Q.msg = ""; render();
       sb.rpc("quiniela_admin_check").then(function (r) {
         Q.busy = false;
         Q.msg = r.error ? r.error.message : (r.data ? "Revisión lista: " + r.data + " predicción(es) anulada(s) y devueltas a quienes apostaron." : "Revisión lista: no hay cambios.");
-        qLoad(true);
+        qLoad(true); setTimeout(function () { QuinActions.adminSyncNow(); }, 1500);
       }).catch(function () { Q.busy = false; Q.msg = "No se pudo revisar."; render(); });
     },
     adminAddMarkets: function (type, rid) {
