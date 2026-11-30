@@ -3634,6 +3634,13 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     }
     return out;
   }
+  // Predicciones que faltan para las canchas actuales (comparadas con las de la quiniela abierta)
+  function qNewMarkets(type, rid) {
+    var Q = qState(), cur = qBuildMarkets(type), have = Q.markets.filter(function (m) { return m.round_id === rid && m.status !== "anulado"; });
+    var keyOf = function (m) { return m.kind + ":" + (m.target_player_id || "") + ":" + (m.blocked_ids || []).slice().sort().join(","); };
+    var haveKeys = {}; have.forEach(function (m) { haveKeys[keyOf(m)] = true; });
+    return cur.filter(function (m) { return !haveKeys[keyOf(m)]; });
+  }
   function qFmtClose(iso) {
     try { return new Date(iso).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" }); } catch (e) { return ""; }
   }
@@ -3672,6 +3679,10 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       var me = state.player && state.player.id, blocked = (m.blocked_ids || []).indexOf(me) >= 0;
       var myBet = Q.bets.filter(function (b) { return b.market_id === m.id && b.status !== "anulada"; })[0];
       var inner = '<div class="hd" style="font-size:12px;letter-spacing:1.2px;color:' + C.muted + ';margin-bottom:8px">PREDICCIÓN ' + (idx + 1) + ' · ' + esc(m.title).toUpperCase() + '</div>';
+      if (m.status === "anulado") {
+        h += qCard('<div style="font-size:11px;letter-spacing:1.2px;color:' + C.muted + ';font-weight:700;margin-bottom:6px">' + esc(m.title).toUpperCase() + ' · ANULADA</div><div style="font-size:12.5px;color:' + C.muted + ';line-height:1.45">↩️ Cambió una cancha, así que esta predicción se anuló' + (myBet ? ' y te devolvimos tus monedas' : '') + '.</div>', "opacity:.65");
+        return;
+      }
       var optsAll = m.options || [], optsShow = optsAll;
       if (blocked) {
         // En tu propia cancha solo puedes apostar A FAVOR de ti
@@ -3792,6 +3803,11 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       var inner = '<div style="font-size:14px;font-weight:700">' + (type === "lunes" ? "Lunes · Court X" : "Miércoles · The District") + ' · ' + fmtShort(meta.date) + '</div>';
       if (round) {
         inner += '<div style="font-size:12px;color:' + C.muted + ';margin-top:4px">Estado: <b style="color:' + C.text + '">' + (round.status === "liquidada" ? "liquidada" : qIsOpen(round) ? "abierta" : "cerrada, falta liquidar") + '</b> · cierra ' + qFmtClose(round.closes_at) + '</div>';
+        if (qIsOpen(round)) {
+          var nm = qNewMarkets(type, round.id);
+          if (nm.length) inner += '<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(242,193,78,.10);border:1px solid #F2C14E;font-size:12.5px;line-height:1.45">⚠️ Las canchas cambiaron desde que abriste la quiniela. Faltan ' + nm.length + ' predicción(es) para las canchas actuales:<br><span style="color:' + C.muted + '">' + nm.map(function (m) { return esc(m.title); }).join(" · ") + '</span><button onclick="QuinActions.adminAddMarkets(\'' + type + '\',\'' + round.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:none;background:#F2C14E;color:' + C.bg + ';font-weight:800;font-size:12.5px;cursor:pointer">➕ Agregar predicciones nuevas</button></div>';
+          inner += '<button onclick="QuinActions.adminCheck()" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.text + ';font-weight:700;font-size:12px;cursor:pointer">🔄 Revisar cambios ahora (si alguien canceló, se devuelven sus apuestas)</button>';
+        }
         if (round.status !== "liquidada") inner += '<button onclick="QuinActions.adminSettle(\'' + round.id + '\')" style="width:100%;margin-top:10px;padding:10px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:800;font-size:13px;cursor:pointer">💰 Liquidar (pagar según resultados)</button>';
         inner += '<button onclick="QuinActions.adminCancel(\'' + round.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';font-weight:700;font-size:12px;cursor:pointer">Cancelar y devolver las monedas</button>';
       } else {
@@ -3859,6 +3875,21 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       sb.rpc("quiniela_admin_open_round", { p_type: type, p_date: meta.key, p_closes: closes.toISOString(), p_markets: mk }).then(function (r) {
         Q.busy = false; Q.msg = r.error ? r.error.message : "✅ Quiniela abierta con " + mk.length + " predicciones."; qLoad(true);
       }).catch(function () { Q.busy = false; Q.msg = "No se pudo abrir la quiniela."; render(); });
+    },
+    adminCheck: function () {
+      var Q = qState(); if (Q.busy) return; Q.busy = true; Q.msg = ""; render();
+      sb.rpc("quiniela_admin_check").then(function (r) {
+        Q.busy = false;
+        Q.msg = r.error ? r.error.message : (r.data ? "Revisión lista: " + r.data + " predicción(es) anulada(s) y devueltas a quienes apostaron." : "Revisión lista: no hay cambios.");
+        qLoad(true);
+      }).catch(function () { Q.busy = false; Q.msg = "No se pudo revisar."; render(); });
+    },
+    adminAddMarkets: function (type, rid) {
+      var Q = qState(); if (Q.busy) return; var nm = qNewMarkets(type, rid); if (!nm.length) return;
+      Q.busy = true; Q.msg = ""; render();
+      sb.rpc("quiniela_admin_add_markets", { p_round: rid, p_markets: nm }).then(function (r) {
+        Q.busy = false; Q.msg = r.error ? r.error.message : "✅ Se agregaron " + r.data + " predicciones nuevas."; qLoad(true);
+      }).catch(function () { Q.busy = false; Q.msg = "No se pudo agregar."; render(); });
     },
     adminSettle: function (rid) {
       var Q = qState(); if (!window.confirm("¿Liquidar esta jornada? Se pagará según los resultados capturados y no se puede deshacer.")) return;
@@ -6624,7 +6655,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       U.loading = false; render();
     });
   }
-  var USAGE_NOTIF = { session_summary: "📊 Resumen de tu jornada", confirm_reminder: "Recordatorio de confirmar", session_announcement: "Anuncio de sesión", court_win: "Ganaste tu cancha", delegate_used: "Confirmación delegada", admin_message: "Mensaje de la liga", game_invite: "🎾 Invitación al juego", avatar_nudge: "📸 Elegir foto de perfil", admin_pdf_ready: "PDF listo (admins)", quiniela_abierta: "🎲 Quiniela abierta" };
+  var USAGE_NOTIF = { session_summary: "📊 Resumen de tu jornada", confirm_reminder: "Recordatorio de confirmar", session_announcement: "Anuncio de sesión", court_win: "Ganaste tu cancha", delegate_used: "Confirmación delegada", admin_message: "Mensaje de la liga", game_invite: "🎾 Invitación al juego", avatar_nudge: "📸 Elegir foto de perfil", admin_pdf_ready: "PDF listo (admins)", quiniela_abierta: "🎲 Quiniela abierta", quiniela_cambio: "🎲 Apuesta devuelta" };
   function usageKpi(label, value, sub) {
     return '<div style="flex:1 1 30%;min-width:96px;background:' + C.panel2 + ';border-radius:10px;padding:10px 9px"><div class="mono" style="font-size:18px;white-space:nowrap;color:' + C.accent + ';font-weight:700;line-height:1.1">' + value + '</div><div style="font-size:11px;color:' + C.text + ';margin-top:3px">' + label + '</div>' + (sub ? '<div style="font-size:10px;color:' + C.muted + ';margin-top:2px">' + sub + '</div>' : '') + '</div>';
   }
@@ -8729,7 +8760,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     loadNotifStats: function () {
       var S = state.notifStats; if (S.loading) return;
       S.loading = true; S.err = ""; render();
-      var types = ["admin_message", "avatar_nudge", "game_invite", "session_announcement", "confirm_reminder", "session_summary", "quiniela_abierta"];
+      var types = ["admin_message", "avatar_nudge", "game_invite", "session_announcement", "confirm_reminder", "session_summary", "quiniela_abierta", "quiniela_cambio"];
       var since = new Date(Date.now() - 45 * 86400000).toISOString();
       var fetchAll = function (cols) {
         var out = [], page = 0, size = 1000;
