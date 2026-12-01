@@ -3545,7 +3545,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       Q.markets = a[0].data || []; Q.bets = a[1].data || []; Q.shop = a[2].data || [];
       Q.owned = {}; (a[3].data || []).forEach(function (x) { Q.owned[x.item_id] = true; });
       Q.board = { semana: a[4].data || [], temporada: a[5].data || [] };
-      Q.loaded = true; Q.loading = false; Q.err = ""; render(); qAutoSyncStart();
+      Q.loaded = true; Q.loading = false; Q.err = ""; render(); qAutoSyncStart(); var orr = qOpenRound(); if (orr) qLoadStats(orr.id);
     }).catch(function (e) {
       Q.loading = false; Q.loaded = true;
       var m = String(e && (e.message || e) || "");
@@ -3680,6 +3680,86 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     Q.syncTimer = setInterval(qAutoSync, 60000);
     setTimeout(qAutoSync, 5000);
   }
+  // ---------- Cómo votó la liga + resumen de la jornada ----------
+  function qLoadStats(rid) {
+    var Q = qState(); if (!rid) return;
+    sb.rpc("quiniela_market_stats", { p_round: rid }).then(function (r) {
+      Q.stats = Q.stats || {}; Q.stats[rid] = r.error ? [] : (r.data || []); render();
+    }).catch(function () {});
+  }
+  function qBarsHtml(m, rows, meId) {
+    var mine = (rows || []).filter(function (x) { return x.market_id === m.id; });
+    if (!mine.length) return "";
+    var tot = mine.reduce(function (a, x) { return a + x.n; }, 0); if (!tot) return "";
+    var h = '<div style="margin-top:10px"><div style="font-size:10.5px;letter-spacing:1.2px;color:' + C.muted + ';font-weight:700;margin-bottom:6px">LA LIGA OPINA · ' + tot + ' ' + (tot === 1 ? "VOTO" : "VOTOS") + '</div>';
+    (m.options || []).forEach(function (o) {
+      var row = mine.filter(function (x) { return x.option_key === o.key; })[0], n = row ? row.n : 0, pct = Math.round(100 * n / tot);
+      var win = m.result_key && m.result_key === o.key;
+      h += '<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>' + (win ? "✅ " : "") + esc(o.label) + '</span><span class="mono" style="color:' + C.muted + '">' + pct + '% · ' + n + '</span></div><div style="height:6px;border-radius:4px;background:' + C.panel2 + ';margin-top:3px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (win ? C.good : C.accent) + ';border-radius:4px"></div></div></div>';
+    });
+    return h + '</div>';
+  }
+  function qLoadJornada(rid) {
+    var Q = qState(); if (!rid) return;
+    Q.jr = Q.jr || {}; Q.jr.rid = rid; Q.jr.loading = true; Q.jr.data = null; render();
+    Promise.all([
+      sb.rpc("quiniela_market_stats", { p_round: rid }),
+      sb.rpc("quiniela_round_bets", { p_round: rid }),
+      sb.rpc("quiniela_round_insights", { p_round: rid })
+    ]).then(function (a) {
+      if (Q.jr.rid !== rid) return;
+      Q.jr.loading = false; Q.jr.err = (a[0].error || a[1].error || a[2].error) ? "No se pudo cargar la jornada." : "";
+      Q.jr.data = { stats: a[0].data || [], bets: a[1].data || [], ins: a[2].data || null };
+      Q.stats = Q.stats || {}; Q.stats[rid] = a[0].data || [];
+      render();
+    }).catch(function () { Q.jr.loading = false; Q.jr.err = "No se pudo cargar la jornada."; render(); });
+  }
+  function qRoundLabel(r) { return (r.session_type === "lunes" ? "Lun " : "Mié ") + fmtShort(new Date(String(r.session_date).slice(0, 10) + "T12:00:00")); }
+  function renderQuinielaJornada() {
+    var Q = qState(), me = state.player && state.player.id, rs = Q.rounds;
+    if (!rs.length) return qCard('<div style="font-size:12.5px;color:' + C.muted + '">Todavía no ha habido jornadas con quiniela.</div>');
+    Q.jr = Q.jr || {};
+    if (!Q.jr.rid) { var first = rs.filter(function (r) { return r.status === "liquidada" || !qIsOpen(r); })[0] || rs[0]; Q.jr.rid = first.id; setTimeout(function () { qLoadJornada(first.id); }, 0); }
+    var r = rs.filter(function (x) { return x.id === Q.jr.rid; })[0] || rs[0];
+    var h = '<div style="display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px">' + rs.map(function (x) {
+      var on = x.id === r.id;
+      return '<button onclick="QuinActions.jornada(\'' + x.id + '\')" style="flex:none;padding:7px 12px;border-radius:20px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.accent : "transparent") + ';color:' + (on ? C.bg : C.text) + ';font-weight:700;font-size:11.5px;cursor:pointer;white-space:nowrap">' + qRoundLabel(x) + '</button>';
+    }).join("") + '</div>';
+    var D = Q.jr.data, closed = r.status === "liquidada" || !qIsOpen(r);
+    if (Q.jr.loading || !D) return h + qCard('<div style="color:' + C.muted + ';font-size:12.5px;text-align:center;padding:14px">' + (Q.jr.err ? esc(Q.jr.err) : "Cargando...") + '</div>');
+    if (Q.jr.err) return h + qCard('<div style="font-size:12.5px;color:' + C.muted + '">' + esc(Q.jr.err) + '</div>');
+    var ins = D.ins;
+    if (ins && ins.apuestas) {
+      var lines = [];
+      if (ins.mejor_ojo) lines.push('<div>🎯 <b>Mejor ojo:</b> ' + ins.mejor_ojo.nombres.map(esc).join(", ") + ' (' + ins.mejor_ojo.aciertos + ' de ' + ins.mejor_ojo.de + ')</div>');
+      if (ins.sorpresa) lines.push('<div>😱 <b>La sorpresa:</b> ' + esc(ins.sorpresa.opcion) + ' en "' + esc(ins.sorpresa.titulo) + '". Solo ' + ins.sorpresa.pct + '% lo vio venir.</div>');
+      if (ins.mayor_premio) lines.push('<div>💰 <b>Mayor premio:</b> ' + esc(ins.mayor_premio.nombre) + ' se llevó ' + ins.mayor_premio.premio + ' 🪙.</div>');
+      if (ins.favorito) lines.push('<div>🤝 <b>El favorito de la liga:</b> ' + esc(ins.favorito.opcion) + ' en "' + esc(ins.favorito.titulo) + '" (' + ins.favorito.pct + '% de los votos). ' + (ins.favorito.acerto ? "Acertó." : "No acertó.") + '</div>');
+      h += qCard('<div class="hd" style="font-size:12px;letter-spacing:1.3px;color:' + C.muted + ';margin-bottom:8px">📊 RESUMEN DE LA JORNADA</div><div style="font-size:13px;line-height:1.7">' + lines.join("") + '</div><div style="font-size:11px;color:' + C.muted + ';margin-top:8px">' + ins.apuestas + ' apuestas · ' + ins.apostado + ' 🪙 apostadas · ' + ins.pagado + ' 🪙 pagadas</div>', "border-color:" + C.accent);
+    } else if (r.status !== "liquidada") {
+      h += qCard('<div style="font-size:12.5px;color:' + C.muted + ';line-height:1.5">' + (qIsOpen(r) ? 'Los porcentajes de cada predicción se ven cuando tú ya apostaste en ella. Los nombres se ven al cierre de apuestas (' + qFmtClose(r.closes_at).replace(/\.$/, "") + ').' : 'Las apuestas cerraron. El resumen de la jornada sale cuando se liquide.') + '</div>');
+    }
+    Q.markets.filter(function (m) { return m.round_id === r.id && m.status !== "anulado"; }).forEach(function (m) {
+      var inner = '<div class="hd" style="font-size:12px;letter-spacing:1.2px;color:' + C.muted + ';margin-bottom:2px">' + esc(m.title).toUpperCase() + '</div>';
+      var bars = qBarsHtml(m, D.stats, me);
+      inner += bars || '<div style="font-size:12px;color:' + C.muted + ';margin-top:6px">Todavía no ves los porcentajes de esta predicción' + (qIsOpen(r) ? ': apuesta primero.' : '.') + '</div>';
+      var own = me && (m.blocked_ids || []).indexOf(me) >= 0 && r.status !== "liquidada";
+      if (own && closed) {
+        var forMe = D.stats.filter(function (x) { return x.market_id === m.id && x.option_key === me; })[0];
+        inner += '<div style="font-size:12px;margin-top:8px">👀 ' + (forMe ? forMe.n + (forMe.n === 1 ? " persona apostó" : " personas apostaron") + ' por ti.' : 'Nadie apostó por ti esta vez.') + ' <span style="color:' + C.muted + '">Los nombres se ven al liquidar.</span></div>';
+      } else if (closed) {
+        var rows = D.bets.filter(function (b) { return b.market_id === m.id; });
+        if (rows.length) {
+          inner += '<div style="margin-top:10px;font-size:10.5px;letter-spacing:1.2px;color:' + C.muted + ';font-weight:700;margin-bottom:4px">QUIÉN APOSTÓ QUÉ</div>' + rows.map(function (b) {
+            var icon = b.status === "ganada" ? "✅" : b.status === "perdida" ? "❌" : "🎾";
+            return '<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid ' + C.line + ';font-size:12.5px"><span>' + icon + '</span><span style="flex:1;min-width:0">' + qNameHtml(b.player_name) + '</span><span style="color:' + C.muted + '">' + esc(qOptLabel(m, b.option_key)) + '</span><span class="mono" style="color:#F2C14E;min-width:48px;text-align:right">' + b.stake + ' 🪙</span></div>';
+          }).join("");
+        }
+      }
+      h += qCard(inner);
+    });
+    return h;
+  }
   function qFmtClose(iso) {
     try { return new Date(iso).toLocaleString("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Toronto" }); } catch (e) { return ""; }
   }
@@ -3693,9 +3773,9 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   function qOptLabel(m, key) { var o = (m.options || []).filter(function (x) { return x.key === key; })[0]; return o ? o.label : key; }
   function renderQuinielaTabs() {
     var Q = qState();
-    return '<div style="display:flex;gap:6px;margin-bottom:4px">' + [["apostar", "🎲 Apostar"], ["mis", "🧾 Mis apuestas"], ["tabla", "🏆 Tabla"], ["tienda", "🎁 Tienda"]].map(function (x) {
+    return '<div style="display:flex;gap:6px;margin-bottom:4px">' + [["apostar", "🎲 Apostar"], ["mis", "🧾 Mías"], ["jornada", "📊 Jornada"], ["tabla", "🏆 Tabla"], ["tienda", "🎁 Tienda"]].map(function (x) {
       var on = Q.tab === x[0];
-      return '<button onclick="QuinActions.tab(\'' + x[0] + '\')" style="flex:1;padding:9px 2px;border-radius:10px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.accent : "transparent") + ';color:' + (on ? C.bg : C.text) + ';font-weight:800;font-size:11.5px;cursor:pointer">' + x[1] + '</button>';
+      return '<button onclick="QuinActions.tab(\'' + x[0] + '\')" style="flex:1;padding:9px 0;border-radius:10px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.accent : "transparent") + ';color:' + (on ? C.bg : C.text) + ';font-weight:800;font-size:10.5px;cursor:pointer;white-space:nowrap">' + x[1] + '</button>';
     }).join("") + '</div>';
   }
   function renderQuinielaBalance() {
@@ -3738,7 +3818,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
         inner += '<div style="font-size:11.5px;color:' + C.muted + ';margin-bottom:6px">Juegas en esta cancha: solo puedes apostar por ti.</div>';
       }
       if (myBet) {
-        inner += '<div style="padding:10px;border-radius:10px;background:rgba(214,242,60,.10);border:1px solid ' + C.accent + ';font-size:13px">Tu apuesta: <b>' + esc(qOptLabel(m, myBet.option_key)) + '</b><div style="font-size:11.5px;color:' + C.muted + ';margin-top:3px">' + myBet.stake + ' 🪙 · x' + Number(myBet.mult).toFixed(1) + ' · pagaría ' + Math.floor(myBet.stake * myBet.mult) + '</div></div>' + (open ? '<button onclick="QuinActions.unbet(\'' + m.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.text + ';font-weight:700;font-size:12px;cursor:pointer">↩️ Quitar y cambiar apuesta (te devolvemos las monedas)</button>' : "");
+        inner += '<div style="padding:10px;border-radius:10px;background:rgba(214,242,60,.10);border:1px solid ' + C.accent + ';font-size:13px">Tu apuesta: <b>' + esc(qOptLabel(m, myBet.option_key)) + '</b><div style="font-size:11.5px;color:' + C.muted + ';margin-top:3px">' + myBet.stake + ' 🪙 · x' + Number(myBet.mult).toFixed(1) + ' · pagaría ' + Math.floor(myBet.stake * myBet.mult) + '</div></div>' + qBarsHtml(m, (Q.stats || {})[r.id], me) + (open ? '<button onclick="QuinActions.unbet(\'' + m.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.text + ';font-weight:700;font-size:12px;cursor:pointer">↩️ Quitar y cambiar apuesta (te devolvemos las monedas)</button>' : "");
         h += qCard(inner); return;
       }
       var sel = Q.sel[m.id] || { opt: null, stake: 25 };
@@ -3834,7 +3914,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     if (Q.err) return h + qCard('<div style="font-size:13px;color:' + C.muted + ';line-height:1.5">' + esc(Q.err) + '</div>');
     if (!Q.loaded) return h + qCard('<div style="color:' + C.muted + ';font-size:12.5px;text-align:center;padding:14px">Cargando...</div>');
     h += renderQuinielaTabs() + renderQuinielaBalance();
-    return h + (Q.tab === "mis" ? renderQuinielaMis() : Q.tab === "tabla" ? renderQuinielaTabla() : Q.tab === "tienda" ? renderQuinielaTienda() : renderQuinielaApostar());
+    return h + (Q.tab === "mis" ? renderQuinielaMis() : Q.tab === "jornada" ? renderQuinielaJornada() : Q.tab === "tabla" ? renderQuinielaTabla() : Q.tab === "tienda" ? renderQuinielaTienda() : renderQuinielaApostar());
   }
   function renderAdminQuiniela() {
     var Q = qState(); qLoad(false);
@@ -3876,6 +3956,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   }
   window.QuinActions = {
     tab: function (t2) { var Q = qState(); Q.tab = t2; Q.msg = ""; render(); },
+    jornada: function (rid) { qLoadJornada(rid); },
     scope: function (s2) { qState().scope = s2; render(); },
     pick: function (mid, key) { var Q = qState(); Q.sel[mid] = Object.assign({ stake: 25 }, Q.sel[mid], { opt: key }); render(); },
     stake: function (mid, n) { var Q = qState(); Q.sel[mid] = Object.assign({ stake: 25 }, Q.sel[mid], { stake: n }); render(); },
