@@ -1468,7 +1468,14 @@
     check: '<path d="M5 12l5 5 9-10"/>',
     chev: '<path d="M9 6l6 6-6 6"/>',
     alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
-    card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'
+    card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+    phone: '<rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18.5h2"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeoff: '<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.2 3.9M6.5 7.6C3.9 9.3 2 12 2 12s3.6 6 10 6c1.5 0 2.8-.3 4-.8M9.9 9.9a3 3 0 004.2 4.2"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    arrowleft: '<path d="M19 12H5M11 6l-6 6 6 6"/>'
   };
   function uiIcon(name, size) {
     size = size || 20;
@@ -1683,104 +1690,92 @@
   }
 
   function renderLoginHeader() {
-    var html = '<div style="background:' + C.panel + ';padding:36px 28px 28px;text-align:center;border-bottom:1px solid ' + C.line + ';position:relative;overflow:hidden">';
-    html += courtWatermark();
-    html += '<div style="display:flex;justify-content:center;margin-bottom:14px;position:relative">' + logoMark(56, false) + '</div>';
-    html += '<div class="hd mono" style="font-size:24px;position:relative">UNION PADEL</div>';
-    html += '<div style="color:' + C.muted + ';font-size:13px;margin-top:4px;font-weight:700;position:relative">Hub de confirmaciones semanales</div></div>';
+    var court = '<svg aria-hidden="true" viewBox="0 0 390 260" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.5"><g fill="none" stroke="#6F96E6" stroke-opacity="0.28" stroke-width="1.5"><rect x="40" y="40" width="310" height="300" rx="6"/><path d="M40 190h310M195 190v150M40 110h310" stroke-opacity="0.18"/></g></svg>';
+    var html = '<div style="padding:54px 28px 34px;text-align:center;position:relative;overflow:hidden">';
+    html += '<div style="position:absolute;inset:0;background:radial-gradient(420px 260px at 50% 0%, rgba(76,141,217,0.45), transparent 70%), radial-gradient(300px 200px at 85% 100%, rgba(214,242,60,0.10), transparent 70%);-webkit-mask-image:linear-gradient(#000 55%, transparent);mask-image:linear-gradient(#000 55%, transparent)">' + court + '</div>';
+    html += '<div style="display:flex;justify-content:center;margin-bottom:16px;position:relative"><div style="width:88px;height:88px;border-radius:50%;background:rgba(255,255,255,0.06);border:1px solid rgba(120,160,255,0.3);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(214,242,60,0.18)">' + logoMark(54, false) + '</div></div>';
+    html += '<div style="font-size:32px;font-weight:800;letter-spacing:0.04em;position:relative;line-height:1.1">UNIÓN <span style="color:' + C.accent + '">PÁDEL</span></div>';
+    html += '<div style="color:' + C.muted + ';font-size:14px;margin-top:8px;font-weight:500;position:relative">Hub de confirmaciones semanales</div></div>';
     return html;
+  }
+
+  function loginInput(id, icon, type, placeholder, value, oninput, borderCol, extra) {
+    return '<div style="position:relative"><span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:' + C.muted + ';display:flex;pointer-events:none">' + uiIcon(icon, 20) + '</span>' +
+      '<input id="' + id + '" ' + (type === "tel" ? 'inputmode="tel" ' : '') + (type === "password" || type === "text" ? 'type="' + type + '" ' : '') + (placeholder ? 'placeholder="' + placeholder + '" ' : '') + 'value="' + esc(value) + '" oninput="' + oninput + '" style="width:100%;box-sizing:border-box;min-height:52px;padding:0 ' + (extra ? "48px" : "14px") + ' 0 46px;border-radius:14px;border:1.5px solid ' + (borderCol || "rgba(120,160,255,0.28)") + ';background:rgba(8,18,46,0.55);color:' + C.text + ';font-size:16px;font-family:inherit">' +
+      (extra || '') + '</div>';
+  }
+  function loginLabel(txt, first) { return '<label style="font-size:12px;font-weight:600;letter-spacing:0.04em;color:' + C.muted + ';display:block;margin-bottom:7px">' + txt + '</label>'; }
+  function loginEye() {
+    return '<button type="button" onclick="AppActions.togglePasswordVisibility()" aria-label="Mostrar contraseña" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;background:transparent;border:none;color:' + C.muted + ';cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">' + uiIcon(state.showPassword ? "eyeoff" : "eye", 20) + '</button>';
+  }
+  function loginBtn(id, onclick, enabled, label) {
+    return '<button id="' + id + '" onclick="' + onclick + '" ' + (enabled ? "" : "disabled") + ' style="margin-top:6px;min-height:54px;border-radius:16px;border:none;background:' + (enabled ? C.accent : "rgba(255,255,255,0.10)") + ';color:' + (enabled ? C.bg : C.muted) + ';font-weight:800;font-size:16px;cursor:' + (enabled ? "pointer" : "default") + ';' + (enabled ? "box-shadow:0 0 26px rgba(214,242,60,0.28)" : "") + '">' + label + '</button>';
+  }
+  function loginErr() {
+    return state.loginError ? '<div style="color:' + C.danger + ';font-size:13px;display:flex;gap:8px;align-items:flex-start;background:rgba(255,107,107,0.10);border:1px solid rgba(255,107,107,0.5);border-radius:12px;padding:10px 12px"><span style="margin-top:1px">' + uiIcon("alert", 16) + '</span><span>' + esc(state.loginError) + '</span></div>' : "";
+  }
+  function loginSuggest(list) {
+    var h = '<div style="border:1px solid rgba(120,160,255,0.28);border-radius:14px;overflow:hidden;background:rgba(8,18,46,0.55)">';
+    list.forEach(function (s, i) {
+      h += '<div onclick="AppActions.pickName(\'' + esc(s.name).replace(/'/g, "\\'") + '\')" style="padding:12px 14px;font-size:14px;cursor:pointer;' + (i < list.length - 1 ? "border-bottom:1px solid rgba(120,160,255,0.18)" : "") + ';display:flex;justify-content:space-between"><span>' + esc(s.name) + '</span><span style="color:' + C.muted + '">rank ' + s.rank + '</span></div>';
+    });
+    return h + '</div>';
   }
 
   function renderLogin() {
     var phone = normalizePhone(state.loginPhone);
-    var html = '';
-
-    html += '<div style="padding:28px;display:flex;flex-direction:column;gap:14px">';
+    var html = '<div style="margin:0 16px 28px;padding:22px 20px;border-radius:24px;border:1px solid rgba(120,160,255,0.22);background:linear-gradient(180deg, rgba(26,50,112,0.55) 0%, rgba(15,32,72,0.95) 100%);box-shadow:0 12px 32px rgba(2,8,28,0.4);display:flex;flex-direction:column;gap:14px">';
+    var title = function (t) { return '<div style="font-size:22px;font-weight:800;letter-spacing:-0.01em">' + t + '</div>'; };
 
     if (state.pendingProfileUser) {
-      html += '<div class="hd" style="font-size:15px;margin-bottom:-4px">Completa tu perfil</div>';
+      html += title("Completa tu perfil");
       html += '<div style="font-size:13px;color:' + C.muted + ';line-height:1.5">Tu acceso ya existe pero tu registro quedó incompleto la primera vez. Solo falta tu nombre para terminar.</div>';
       var suggestions2 = [];
       if (state.loginName.trim() && state.ranking && state.ranking.list) {
         var q2 = normalizeName(state.loginName);
         suggestions2 = state.ranking.list.filter(function (r) { return normalizeName(r.name).indexOf(q2) !== -1; }).slice(0, 5);
       }
-      html += '<div><label style="font-size:12px;color:' + C.muted + ';display:block;margin-bottom:6px">Nombre</label>';
-      html += '<input id="name-input" value="' + esc(state.loginName) + '" oninput="AppActions.setName(this.value)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid ' + C.line + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:15px"></div>';
-      if (suggestions2.length) {
-        html += '<div style="border:1px solid ' + C.line + ';border-radius:10px;overflow:hidden">';
-        suggestions2.forEach(function (s, i) {
-          html += '<div onclick="AppActions.pickName(\'' + esc(s.name).replace(/'/g, "\\'") + '\')" style="padding:9px 12px;font-size:13.5px;cursor:pointer;' + (i < suggestions2.length - 1 ? "border-bottom:1px solid " + C.line : "") + ';display:flex;justify-content:space-between"><span>' + esc(s.name) + '</span><span style="color:' + C.muted + '">rank ' + s.rank + '</span></div>';
-        });
-        html += '</div>';
-      }
-      html += '<div><label style="font-size:12px;color:' + C.muted + ';display:block;margin:8px 0 6px">Correo (opcional)</label>';
-      html += '<input id="email-input" value="' + esc(state.loginEmail) + '" oninput="AppActions.setEmail(this.value)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid ' + C.line + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:15px"></div>';
-      if (state.loginError) html += '<div style="color:' + C.danger + ';font-size:13px">⚠ ' + esc(state.loginError) + '</div>';
-      html += '<button onclick="AppActions.completeProfile()" style="padding:13px;border-radius:10px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:600;font-size:15px;cursor:pointer">' + (state.loggingIn ? "Guardando..." : "Completar y entrar") + '</button>';
+      html += '<div>' + loginLabel("Nombre") + loginInput("name-input", "user", "", "", state.loginName, "AppActions.setName(this.value)") + '</div>';
+      if (suggestions2.length) html += loginSuggest(suggestions2);
+      html += '<div>' + loginLabel("Correo (opcional)") + loginInput("email-input", "mail", "", "", state.loginEmail, "AppActions.setEmail(this.value)") + '</div>';
+      html += loginErr();
+      html += loginBtn("complete-btn", "AppActions.completeProfile()", true, (state.loggingIn ? "Guardando..." : "Completar y entrar"));
       html += '</div>';
       return html;
     }
 
     if (state.authMode === "signup") {
-      html += '<div class="hd" style="font-size:15px;margin-bottom:-4px">Crear cuenta</div>';
-      html += '<div><label style="font-size:12px;color:' + C.muted + ';display:block;margin-bottom:6px">Teléfono</label>';
-      html += '<input id="phone-input" inputmode="tel" placeholder="416 555 0100" value="' + esc(state.loginPhone) + '" oninput="AppActions.setPhone(this.value)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid ' + C.line + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:15px"></div>';
-
+      html += title("Crear cuenta");
+      html += '<div>' + loginLabel("Teléfono") + loginInput("phone-input", "phone", "tel", "416 555 0100", state.loginPhone, "AppActions.setPhone(this.value)") + '</div>';
       var suggestions = [];
       if (state.loginName.trim() && state.ranking && state.ranking.list) {
         var q = normalizeName(state.loginName);
         suggestions = state.ranking.list.filter(function (r) { return normalizeName(r.name).indexOf(q) !== -1; }).slice(0, 5);
       }
       var exact = state.ranking && state.ranking.list ? state.ranking.list.filter(function (r) { return normalizeName(r.name) === normalizeName(state.loginName); })[0] : null;
-
-      html += '<div><label style="font-size:12px;color:' + C.muted + ';display:block;margin-bottom:6px">Nombre</label>';
-      html += '<input id="name-input" placeholder="Igual que aparece en el ranking" value="' + esc(state.loginName) + '" oninput="AppActions.setName(this.value)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid ' + (exact ? C.good : C.line) + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:15px"></div>';
-      if (suggestions.length && !exact) {
-        html += '<div style="border:1px solid ' + C.line + ';border-radius:10px;overflow:hidden">';
-        suggestions.forEach(function (s, i) {
-          html += '<div onclick="AppActions.pickName(\'' + esc(s.name).replace(/'/g, "\\'") + '\')" style="padding:9px 12px;font-size:13.5px;cursor:pointer;' + (i < suggestions.length - 1 ? "border-bottom:1px solid " + C.line : "") + ';display:flex;justify-content:space-between"><span>' + esc(s.name) + '</span><span style="color:' + C.muted + '">rank ' + s.rank + '</span></div>';
-        });
-        html += '</div>';
-      }
-      if (exact) html += '<div style="font-size:12px;color:' + C.good + ';margin-top:2px">✓ Encontrado en el ranking · lugar #' + exact.rank + '</div>';
-      else if (state.loginName.trim() && !suggestions.length) html += '<div style="font-size:12px;color:' + C.muted + ';margin-top:2px">No aparece en el ranking todavía — puedes continuar como jugador nuevo.</div>';
-
-      html += '<div><label style="font-size:12px;color:' + C.muted + ';display:block;margin:8px 0 6px">Correo (opcional)</label>';
-      html += '<input id="email-input" placeholder="tu@email.com" value="' + esc(state.loginEmail) + '" oninput="AppActions.setEmail(this.value)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid ' + C.line + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:15px"></div>';
-
+      html += '<div>' + loginLabel("Nombre") + loginInput("name-input", "user", "", "Igual que aparece en el ranking", state.loginName, "AppActions.setName(this.value)", exact ? C.good : null) + '</div>';
+      if (suggestions.length && !exact) html += loginSuggest(suggestions);
+      if (exact) html += '<div style="font-size:12.5px;color:' + C.good + ';margin-top:-4px;display:flex;align-items:center;gap:6px">' + uiIcon("check", 14) + 'Encontrado en el ranking · lugar #' + exact.rank + '</div>';
+      else if (state.loginName.trim() && !suggestions.length) html += '<div style="font-size:12.5px;color:' + C.muted + ';margin-top:-4px">No aparece en el ranking todavía — puedes continuar como jugador nuevo.</div>';
+      html += '<div>' + loginLabel("Correo (opcional)") + loginInput("email-input", "mail", "", "tu@email.com", state.loginEmail, "AppActions.setEmail(this.value)") + '</div>';
       var pwOk = state.loginPassword.length >= 6;
-      html += '<div><label style="font-size:12px;color:' + C.muted + ';display:block;margin-bottom:6px">Contraseña (mínimo 6 caracteres)</label>';
-      html += '<div style="position:relative">';
-      html += '<input id="password-input" type="' + (state.showPassword ? "text" : "password") + '" placeholder="••••••" value="' + esc(state.loginPassword) + '" oninput="AppActions.setPassword(this.value)" style="width:100%;box-sizing:border-box;padding:12px 42px 12px 14px;border-radius:10px;border:1px solid ' + (state.loginPassword ? (pwOk ? C.good : C.danger) : C.line) + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:15px">';
-      html += '<button type="button" onclick="AppActions.togglePasswordVisibility()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:' + C.muted + ';cursor:pointer;font-size:16px;padding:4px">' + (state.showPassword ? "🙈" : "👁️") + '</button>';
-      html += '</div></div>';
-      html += '<div id="pw-hint" style="font-size:11.5px;color:' + C.danger + ';margin-top:-4px;display:' + (state.loginPassword && !pwOk ? "block" : "none") + '">Necesita al menos 6 caracteres.</div>';
-
-      if (state.loginError) html += '<div style="color:' + C.danger + ';font-size:13px">⚠ ' + esc(state.loginError) + '</div>';
-
+      html += '<div>' + loginLabel("Contraseña (mínimo 6 caracteres)") + loginInput("password-input", "lock", state.showPassword ? "text" : "password", "••••••", state.loginPassword, "AppActions.setPassword(this.value)", state.loginPassword ? (pwOk ? C.good : C.danger) : null, loginEye()) + '</div>';
+      html += '<div id="pw-hint" style="font-size:12px;color:' + C.danger + ';margin-top:-6px;display:' + (state.loginPassword && !pwOk ? "block" : "none") + '">Necesita al menos 6 caracteres.</div>';
+      html += loginErr();
       var canSignup = !!phone && state.loginName.trim().length > 0 && pwOk && !state.loggingIn;
-      html += '<button id="auth-submit-btn" onclick="AppActions.signup()" ' + (canSignup ? "" : "disabled") + ' style="margin-top:6px;padding:13px;border-radius:10px;border:none;background:' + (canSignup ? C.accent : C.line) + ';color:' + (canSignup ? C.bg : C.muted) + ';font-weight:600;font-size:15px;cursor:' + (canSignup ? "pointer" : "default") + '">' + (state.loggingIn ? "Creando..." : "Crear cuenta") + '</button>';
-      html += '<button onclick="AppActions.setAuthMode(\'login\')" style="background:transparent;border:none;color:' + C.accent2 + ';font-size:12.5px;cursor:pointer;padding:4px">← Ya tengo cuenta, iniciar sesión</button>';
+      html += loginBtn("auth-submit-btn", "AppActions.signup()", canSignup, (state.loggingIn ? "Creando..." : "Crear cuenta"));
+      html += '<button onclick="AppActions.setAuthMode(\'login\')" style="background:transparent;border:none;color:#9CC4F5;font-size:14px;font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px">' + uiIcon("arrowleft", 16) + 'Ya tengo cuenta, iniciar sesión</button>';
     } else {
-      html += '<div class="hd" style="font-size:15px;margin-bottom:-4px">Iniciar sesión</div>';
-      html += '<div><label style="font-size:12px;color:' + C.muted + ';display:block;margin-bottom:6px">Teléfono</label>';
-      html += '<input id="phone-input" inputmode="tel" placeholder="416 555 0100" value="' + esc(state.loginPhone) + '" oninput="AppActions.setPhone(this.value)" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:10px;border:1px solid ' + C.line + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:15px"></div>';
-      html += '<div><label style="font-size:12px;color:' + C.muted + ';display:block;margin-bottom:6px">Contraseña</label>';
-      html += '<div style="position:relative">';
-      html += '<input id="password-input" type="' + (state.showPassword ? "text" : "password") + '" placeholder="••••••" value="' + esc(state.loginPassword) + '" oninput="AppActions.setPassword(this.value)" style="width:100%;box-sizing:border-box;padding:12px 42px 12px 14px;border-radius:10px;border:1px solid ' + C.line + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:15px">';
-      html += '<button type="button" onclick="AppActions.togglePasswordVisibility()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;color:' + C.muted + ';cursor:pointer;font-size:16px;padding:4px">' + (state.showPassword ? "🙈" : "👁️") + '</button>';
-      html += '</div></div>';
-
-      if (state.loginError) html += '<div style="color:' + C.danger + ';font-size:13px">⚠ ' + esc(state.loginError) + '</div>';
-
+      html += title("Iniciar sesión");
+      html += '<div>' + loginLabel("Teléfono") + loginInput("phone-input", "phone", "tel", "416 555 0100", state.loginPhone, "AppActions.setPhone(this.value)") + '</div>';
+      html += '<div>' + loginLabel("Contraseña") + loginInput("password-input", "lock", state.showPassword ? "text" : "password", "••••••", state.loginPassword, "AppActions.setPassword(this.value)", null, loginEye()) + '</div>';
+      html += loginErr();
       var canLogin = !!phone && state.loginPassword.length > 0 && !state.loggingIn;
-      html += '<button id="auth-submit-btn" onclick="AppActions.login()" ' + (canLogin ? "" : "disabled") + ' style="margin-top:6px;padding:13px;border-radius:10px;border:none;background:' + (canLogin ? C.accent : C.line) + ';color:' + (canLogin ? C.bg : C.muted) + ';font-weight:600;font-size:15px;cursor:' + (canLogin ? "pointer" : "default") + '">' + (state.loggingIn ? "Entrando..." : "Entrar") + '</button>';
-      html += '<div class="scan"></div>';
-      html += '<button onclick="AppActions.setAuthMode(\'signup\')" style="padding:12px;border-radius:10px;border:1px solid ' + C.accent2 + ';background:transparent;color:' + C.accent2 + ';font-weight:600;font-size:13.5px;cursor:pointer">¿No tienes cuenta? Regístrate</button>';
+      html += loginBtn("auth-submit-btn", "AppActions.login()", canLogin, (state.loggingIn ? "Entrando..." : "Entrar"));
+      html += '<div style="display:flex;align-items:center;gap:12px;color:' + C.muted + ';font-size:12px"><span style="flex:1;height:1px;background:rgba(120,160,255,0.22)"></span>o<span style="flex:1;height:1px;background:rgba(120,160,255,0.22)"></span></div>';
+      html += '<button onclick="AppActions.setAuthMode(\'signup\')" style="min-height:50px;border-radius:16px;border:1.5px solid rgba(120,160,255,0.45);background:transparent;color:' + C.text + ';font-weight:700;font-size:15px;cursor:pointer">¿No tienes cuenta? Regístrate</button>';
     }
-
-    html += '<div style="font-size:11px;color:' + C.muted + ';text-align:center;line-height:1.5">Tu contraseña se maneja de forma segura y cifrada.</div>';
+    html += '<div style="font-size:12px;color:' + C.muted + ';text-align:center;line-height:1.5;display:flex;align-items:center;justify-content:center;gap:6px">' + uiIcon("lock", 13) + 'Tu contraseña se maneja de forma segura y cifrada.</div>';
     html += '</div>';
     return html;
   }
