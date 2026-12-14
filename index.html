@@ -7727,6 +7727,79 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       ", " + d.toLocaleTimeString(uiLocale(), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
   }
 
+  // ---------- Exportar PDF de canchas (funciona en móvil y web) ----------
+  var PdfExport = {
+    load: function () {
+      if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
+      return new Promise(function (res, rej) {
+        var sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
+        sc.onload = function () { (window.jspdf && window.jspdf.jsPDF) ? res(window.jspdf.jsPDF) : rej(new Error("librería PDF no disponible")); };
+        sc.onerror = function () { rej(new Error("no se pudo cargar la librería PDF")); };
+        document.head.appendChild(sc);
+      });
+    },
+    build: function (heading, subtitle, rows, withPay) {
+      return PdfExport.load().then(function (JsPDF) {
+        var doc = new JsPDF({ unit: "pt", format: "letter" });
+        var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 48, y = M;
+        var clean = function (x) { return String(x == null ? "" : x).replace(/[^ -ÿ—–]/g, ""); };
+        doc.setFont("helvetica", "bold"); doc.setFontSize(20); doc.setTextColor(17);
+        doc.text(clean(heading), M, y + 8); y += 26;
+        doc.setFont("helvetica", "normal"); doc.setFontSize(12); doc.setTextColor(90);
+        doc.text(clean(subtitle), M, y); y += 14;
+        doc.setDrawColor(214, 242, 60); doc.setLineWidth(3); doc.line(M, y, M + 60, y); y += 24;
+        rows.forEach(function (c) {
+          var need = 30 + c.players.length * 22;
+          if (y + need > H - M) { doc.addPage(); y = M; }
+          doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(17);
+          doc.text(clean(c.court), M, y); y += 8;
+          doc.setDrawColor(150); doc.setLineWidth(0.8); doc.line(M, y, W - M, y); y += 16;
+          doc.setFont("helvetica", "normal"); doc.setFontSize(12); doc.setTextColor(30);
+          c.players.forEach(function (p) {
+            if (y > H - M) { doc.addPage(); y = M; }
+            doc.text(clean(p.name), M + 4, y);
+            if (withPay) doc.text(clean(p.amt), W - M - 4, y, { align: "right" });
+            doc.setDrawColor(225); doc.setLineWidth(0.5); doc.line(M, y + 6, W - M, y + 6);
+            y += 22;
+          });
+          y += 14;
+        });
+        doc.setFontSize(9); doc.setTextColor(140);
+        doc.text("Unión Pádel", M, H - 24);
+        return doc.output("blob");
+      });
+    },
+    showModal: function (blob, fname, title) {
+      var old = document.getElementById("pdf-export-modal"); if (old) old.remove();
+      var file = null;
+      try { file = new File([blob], fname, { type: "application/pdf" }); } catch (e) {}
+      var canShare = !!(file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] }));
+      var url = URL.createObjectURL(blob);
+      var ov = document.createElement("div"); ov.id = "pdf-export-modal";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(3,8,24,0.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
+      var btn = "width:100%;min-height:50px;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;border:1.5px solid rgba(120,160,255,0.4);background:transparent;color:#F4F7FF;text-decoration:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box";
+      ov.innerHTML = '<div style="background:#122552;border:1px solid #2C4A8F;border-radius:22px;padding:20px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:10px;font-family:inherit;color:#F4F7FF">' +
+        '<div style="font-size:19px;font-weight:800">PDF listo</div>' +
+        '<div style="font-size:13px;color:#A9B8DE;line-height:1.5">' + esc(title) + '<br>' + esc(fname) + '</div>' +
+        (canShare ? '<button id="pdf-share" style="' + btn + ';background:#D6F23C;color:#0A1738;border:none">Compartir (WhatsApp, Archivos…)</button>' : '<a id="pdf-wa" href="https://wa.me/?text=' + encodeURIComponent(title + " — adjunto el PDF") + '" target="_blank" rel="noopener" style="' + btn + ';background:#D6F23C;color:#0A1738;border:none">Abrir WhatsApp</a>') +
+        '<a id="pdf-dl" href="' + url + '" download="' + esc(fname) + '" style="' + btn + '">Descargar / guardar</a>' +
+        '<button id="pdf-open" style="' + btn + '">Ver PDF</button>' +
+        '<div id="pdf-msg" style="font-size:12px;color:#A9B8DE;min-height:16px;line-height:1.4">' + (canShare ? "" : "Tu navegador no permite adjuntar directo: descarga el PDF y adjúntalo en WhatsApp.") + '</div>' +
+        '<button id="pdf-close" style="' + btn + ';border-color:transparent;color:#A9B8DE;min-height:40px">Cerrar</button></div>';
+      document.body.appendChild(ov);
+      var msg = function (t) { var m = document.getElementById("pdf-msg"); if (m) m.textContent = t; };
+      var close = function () { ov.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000); };
+      document.getElementById("pdf-close").onclick = close;
+      document.getElementById("pdf-open").onclick = function () { window.open(url, "_blank") || (location.href = url); };
+      document.getElementById("pdf-dl").onclick = function () { msg("Si no se guardó, mantén presionado y elige “Descargar”, o usa Compartir."); };
+      var sh = document.getElementById("pdf-share");
+      if (sh) sh.onclick = function () {
+        navigator.share({ files: [file], title: title }).catch(function (e) { if (e && e.name === "AbortError") return; msg("No se pudo compartir: usa Descargar."); });
+      };
+    }
+  };
+
   function renderPdfExportButtons(type) {
     if (!state.isAdmin) return "";
     var occurrences = exportableOccurrences(type);
@@ -7745,7 +7818,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     html += '<button onclick="AppActions.exportCourtsPdf(\'' + type + '\',\'' + selectedKey + '\', false)" style="padding:11px;border-radius:9px;border:1px solid ' + C.line + ';background:' + C.panel + ';color:' + C.text + ';font-weight:600;font-size:13px;cursor:pointer;text-align:left">📋 Confirmaciones por cancha — ' + fmtShort(selectedOcc.date) + '</button>';
     html += '<button onclick="AppActions.exportCourtsPdf(\'' + type + '\',\'' + selectedKey + '\', true)" style="padding:11px;border-radius:9px;border:1px solid ' + C.line + ';background:' + C.panel + ';color:' + C.text + ';font-weight:600;font-size:13px;cursor:pointer;text-align:left">💲 Confirmados finales con pago — ' + fmtShort(selectedOcc.date) + '</button>';
     html += '</div>';
-    html += '<div style="font-size:10.5px;color:' + C.muted + ';margin-top:6px">Abre una vista de impresión — dale "Guardar como PDF" en el diálogo de imprimir.</div>';
+    html += '<div style="font-size:10.5px;color:' + C.muted + ';margin-top:6px">Genera el PDF; luego puedes compartirlo por WhatsApp o guardarlo en tu dispositivo.</div>';
     html += '</div>';
     return html;
   }
@@ -9271,36 +9344,24 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
         }
         var dayLabel = type === "lunes" ? "Lunes" : "Miércoles";
         var title = (withPayments ? "Confirmados finales con pago" : "Confirmaciones por cancha") + " — " + dayLabel + " " + fmtShort(new Date(dateKey + "T12:00:00"));
-        var html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' +
-          'body{font-family:-apple-system,Helvetica,Arial,sans-serif;padding:24px;color:#111}' +
-          'h1{font-size:18px;margin-bottom:2px}h2{font-size:13px;color:#555;font-weight:400;margin-top:0;margin-bottom:20px}' +
-          'table{width:100%;border-collapse:collapse;margin-bottom:22px}' +
-          'th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #ddd;font-size:13px}' +
-          'th{color:#555;font-weight:600}h3{font-size:13px;margin:0 0 4px;color:#333}' +
-          '@media print{button{display:none}}</style></head><body>';
-        html += '<h1>' + esc(title.split(" — ")[0]) + '</h1><h2>' + dayLabel + ' ' + esc(fmtShort(new Date(dateKey + "T12:00:00"))) + '</h2>';
+        var rows = [];
         courts.forEach(function (court, ci) {
-          html += '<h3>Cancha ' + String.fromCharCode(65 + ci) + '</h3><table>';
-          html += '<tr><th>Nombre</th>' + (withPayments ? "<th>Importe</th>" : "") + '</tr>';
-          court.forEach(function (p) {
-            html += '<tr><td>' + esc(p.name) + '</td>';
+          rows.push({ court: "Cancha " + String.fromCharCode(65 + ci), players: court.map(function (p) {
+            var amt = "";
             if (withPayments) {
               var payTo = type === "lunes" ? (payerToCollector[normalizeName(p.name)] || "—") : ("directo en " + (sessionOverride(type, dateKey) ? sessionOverride(type, dateKey).venue : "The District"));
-              html += '<td>$' + price + ' CAD' + (payTo && payTo !== "—" ? " a " + esc(payTo) : "") + '</td>';
+              amt = "$" + price + " CAD" + (payTo && payTo !== "—" ? " a " + payTo : "");
             }
-            html += '</tr>';
-          });
-          html += '</table>';
+            return { name: p.name, amt: amt };
+          }) });
         });
-        html += '<div style="display:flex;gap:8px">';
-        html += '<button onclick="window.print()" style="padding:10px 16px;border-radius:8px;border:1px solid #999;background:#fff;cursor:pointer;font-size:13px">Imprimir / Guardar PDF</button>';
-        html += '<button onclick="window.close()" style="padding:10px 16px;border-radius:8px;border:1px solid #ccc;background:transparent;color:#333;cursor:pointer;font-size:13px">✕ Cerrar</button>';
-        html += '</div>';
-        html += '</body></html>';
-        var win = window.open("", "_blank");
-        if (!win) { window.alert("El navegador bloqueó la ventana. Permite pop-ups para este sitio e intenta de nuevo."); return; }
-        win.document.write(html);
-        win.document.close();
+        var shortDay = dayLabel + " " + fmtShort(new Date(dateKey + "T12:00:00"));
+        var fname = "UnionPadel_" + (withPayments ? "Pagos_" : "Canchas_") + dayLabel + "_" + dateKey + ".pdf";
+        PdfExport.build(title.split(" — ")[0], shortDay, rows, withPayments).then(function (blob) {
+          PdfExport.showModal(blob, fname, title);
+        }).catch(function (e) {
+          window.alert("No se pudo generar el PDF: " + (e && e.message || e) + ". Revisa tu conexión e intenta de nuevo.");
+        });
       });
     },
     refreshCanchas: function () {
