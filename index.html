@@ -2205,6 +2205,19 @@
       body: lines.join("\n"), ref_session_type: type, ref_session_date: dateKeyStr
     };
   }
+  // Compartir en WhatsApp: abre WhatsApp con el texto listo para elegir el chat o grupo
+  function openWhatsAppShare(text) {
+    var url = "https://wa.me/?text=" + encodeURIComponent(text), w = null;
+    try { w = window.open(url, "_blank"); } catch (e) {}
+    if (!w) window.location.href = url;
+  }
+  function waShareBtn(onclick, extra) {
+    return '<button onclick="' + onclick + '" style="width:100%;padding:12px;border-radius:11px;border:none;background:#25D366;color:#062b12;font-weight:800;font-size:14px;cursor:pointer;' + (extra || "") + '">💬 Compartir en WhatsApp</button>';
+  }
+  function jornadaShareText(heading, sub, lines, foot) {
+    return "📊 " + heading + "\n" + sub + "\n\n" + lines.join("\n") + (foot ? "\n" + foot : "") + "\n\nUnión Pádel 🎾\nhttps://unionpadel.app";
+  }
+  function sessionSubtitle(type, dateStr) { return (type === "lunes" ? "Lunes · Court X" : "Miércoles · The District") + " · " + fmtShort(new Date(dateStr + "T12:00:00")); }
   function sessionHighlights(courts, rankBefore, after) {
     var lines = [], n = 0, king = null, riser = null;
     courts.forEach(function (court, ci) {
@@ -2322,7 +2335,10 @@
       var kings = rows.filter(function (r) { return r.court_index === 0 && r.position === 1; });
       var riser = null; rows.forEach(function (r) { var e = byName[normalizeName(r.player_name)]; if (e && e.previousRank != null) { var dlt = e.previousRank - e.rank; if (dlt > 0 && (!riser || dlt > riser.d)) riser = { n: r.player_name, d: dlt, rank: e.rank }; } });
       var courts = {}; rows.forEach(function (r) { courts[r.court_index] = 1; });
-      var lines = [];
+      var lines = [], shareLines = [];
+      if (kings.length) shareLines.push("👑 Rey de la Cancha A: " + kings[0].player_name);
+      if (riser) shareLines.push("🚀 Subió más lugares: " + riser.n + " (+" + riser.d + ", ahora #" + riser.rank + ")");
+      shareLines.push(rows.length + " jugadores · " + Object.keys(courts).length + " canchas");
       if (me && me.position) {
         var e0 = byName[normalizeName(me.player_name)], dm = e0 && e0.previousRank != null ? e0.previousRank - e0.rank : null;
         lines.push('<div style="background:' + C.panel2 + ';border-radius:10px;padding:10px;margin-bottom:8px">👤 <b>Tu jornada:</b> ' + ordSp(me.position) + ' en la Cancha ' + String.fromCharCode(65 + me.court_index) + (dm ? ' · ' + (dm > 0 ? '▲ subiste ' + dm : '▼ bajaste ' + (-dm)) + (Math.abs(dm) === 1 ? ' lugar' : ' lugares') : '') + (e0 ? ' · ahora #' + e0.rank : '') + '</div>');
@@ -2333,7 +2349,8 @@
       D.a = {
         id: "jornada:" + f.session_type + ":" + f.session_date, kicker: "📊 RESUMEN DE LA JORNADA",
         title: (f.session_type === "lunes" ? "Lunes · Court X" : "Miércoles · The District") + " · " + fmtShort(new Date(f.session_date + "T12:00:00")),
-        text: '<div style="text-align:left;line-height:1.6">' + lines.join("") + '</div>', image: null, button: "Cerrar"
+        text: '<div style="text-align:left;line-height:1.6">' + lines.join("") + '</div>', image: null, button: "Cerrar",
+        share: jornadaShareText("Resumen de la jornada", sessionSubtitle(f.session_type, f.session_date), shareLines)
       };
       render();
       });
@@ -3289,6 +3306,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     html += '<div style="font-size:19px;font-weight:800;line-height:1.2;margin-bottom:10px">' + a.title + '</div>';
     if (a.image) html += '<img src="' + a.image + '" alt="" style="width:100%;max-height:min(46vh,420px);object-fit:cover;object-position:center 20%;border-radius:12px;display:block;border:1px solid ' + C.line + '">';
     html += '<div style="font-size:15px;line-height:1.45;margin:12px 4px 14px;color:' + C.text + '">' + a.text + '</div>';
+    if (a.share) html += waShareBtn("AppActions.shareAnnouncement()", "margin-bottom:8px");
     html += '<button onclick="AppActions.closeAnnouncement()" style="width:100%;padding:12px;border-radius:11px;border:none;background:' + ac + ';color:' + C.bg + ';font-weight:800;font-size:14px;cursor:pointer">' + a.button + '</button>';
     html += '</div></div>';
     return html;
@@ -3735,7 +3753,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       if (ins.sorpresa) lines.push('<div>😱 <b>La sorpresa:</b> ' + esc(ins.sorpresa.opcion) + ' en "' + esc(ins.sorpresa.titulo) + '". Solo ' + ins.sorpresa.pct + '% lo vio venir.</div>');
       if (ins.mayor_premio) lines.push('<div>💰 <b>Mayor premio:</b> ' + esc(ins.mayor_premio.nombre) + ' se llevó ' + ins.mayor_premio.premio + ' 🪙.</div>');
       if (ins.favorito) lines.push('<div>🤝 <b>El favorito de la liga:</b> ' + esc(ins.favorito.opcion) + ' en "' + esc(ins.favorito.titulo) + '" (' + ins.favorito.pct + '% de los votos). ' + (ins.favorito.acerto ? "Acertó." : "No acertó.") + '</div>');
-      h += qCard('<div class="hd" style="font-size:12px;letter-spacing:1.3px;color:' + C.muted + ';margin-bottom:8px">📊 RESUMEN DE LA JORNADA</div><div style="font-size:13px;line-height:1.7">' + lines.join("") + '</div><div style="font-size:11px;color:' + C.muted + ';margin-top:8px">' + ins.apuestas + ' apuestas · ' + ins.apostado + ' 🪙 apostadas · ' + ins.pagado + ' 🪙 pagadas</div>', "border-color:" + C.accent);
+      h += qCard('<div class="hd" style="font-size:12px;letter-spacing:1.3px;color:' + C.muted + ';margin-bottom:8px">📊 RESUMEN DE LA JORNADA</div><div style="font-size:13px;line-height:1.7">' + lines.join("") + '</div><div style="font-size:11px;color:' + C.muted + ';margin-top:8px">' + ins.apuestas + ' apuestas · ' + ins.apostado + ' 🪙 apostadas · ' + ins.pagado + ' 🪙 pagadas</div>' + waShareBtn("QuinActions.shareJornada()", "margin-top:12px"), "border-color:" + C.accent);
     } else if (r.status !== "liquidada") {
       h += qCard('<div style="font-size:12.5px;color:' + C.muted + ';line-height:1.5">' + (qIsOpen(r) ? 'Los porcentajes de cada predicción se ven cuando tú ya apostaste en ella. Los nombres se ven al cierre de apuestas (' + qFmtClose(r.closes_at).replace(/\.$/, "") + ').' : 'Las apuestas cerraron. El resumen de la jornada sale cuando se liquide.') + '</div>');
     }
@@ -3957,6 +3975,18 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   window.QuinActions = {
     tab: function (t2) { var Q = qState(); Q.tab = t2; Q.msg = ""; render(); },
     jornada: function (rid) { qLoadJornada(rid); },
+    shareJornada: function () {
+      var Q = qState(), D = Q.jr && Q.jr.data, ins = D && D.ins;
+      var r = (Q.rounds || []).filter(function (x) { return Q.jr && x.id === Q.jr.rid; })[0];
+      if (!ins || !ins.apuestas || !r) return;
+      var L = [];
+      if (ins.mejor_ojo) L.push("🎯 Mejor ojo: " + ins.mejor_ojo.nombres.join(", ") + " (" + ins.mejor_ojo.aciertos + " de " + ins.mejor_ojo.de + ")");
+      if (ins.sorpresa) L.push("😱 La sorpresa: " + ins.sorpresa.opcion + ' en "' + ins.sorpresa.titulo + '". Solo ' + ins.sorpresa.pct + "% lo vio venir.");
+      if (ins.mayor_premio) L.push("💰 Mayor premio: " + ins.mayor_premio.nombre + " se llevó " + ins.mayor_premio.premio + " 🪙");
+      if (ins.favorito) L.push("🤝 El favorito de la liga: " + ins.favorito.opcion + ' en "' + ins.favorito.titulo + '" (' + ins.favorito.pct + "% de los votos). " + (ins.favorito.acerto ? "Acertó." : "No acertó."));
+      try { useCount("events", "whatsapp_resumen_quiniela"); } catch (e) {}
+      openWhatsAppShare(jornadaShareText("Quiniela · Resumen de la jornada", sessionSubtitle(r.session_type, String(r.session_date).slice(0, 10)), L, ins.apuestas + " apuestas · " + ins.apostado + " 🪙 apostadas · " + ins.pagado + " 🪙 pagadas"));
+    },
     scope: function (s2) { qState().scope = s2; render(); },
     pick: function (mid, key) { var Q = qState(); Q.sel[mid] = Object.assign({ stake: 25 }, Q.sel[mid], { opt: key }); render(); },
     stake: function (mid, n) { var Q = qState(); Q.sel[mid] = Object.assign({ stake: 25 }, Q.sel[mid], { stake: n }); render(); },
@@ -8707,7 +8737,8 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       state.annManual = {
         id: "notif-" + n.id, kicker: "📊 RESUMEN DE LA JORNADA",
         title: (type === "lunes" ? "Lunes · Court X" : "Miércoles · The District") + " · " + fmtShort(new Date(date + "T12:00:00")),
-        text: '<div style="text-align:left;line-height:1.6">' + html + '</div>', image: null, button: "Cerrar"
+        text: '<div style="text-align:left;line-height:1.6">' + html + '</div>', image: null, button: "Cerrar",
+        share: jornadaShareText("Resumen de la jornada", sessionSubtitle(type, date), lines.filter(function (ln) { return !/^Quedaste /.test(ln); }))
       };
       render();
     },
@@ -8991,6 +9022,11 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       }
       if (!state.adminNotifySelected.length) { window.alert("Elige al menos un jugador."); return; }
       send(state.adminNotifySelected);
+    },
+    shareAnnouncement: function () {
+      var a = activeAnnouncement(); if (!a || !a.share) return;
+      try { useCount("events", "whatsapp_resumen_jornada"); } catch (e) {}
+      openWhatsAppShare(a.share);
     },
     closeAnnouncement: function () {
       if (state.annManual) { state.annManual = null; render(); return; }
