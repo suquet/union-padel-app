@@ -4,16 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Union Padel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   html, body { touch-action: manipulation; }
-  html { background: #060A11; width: 100%; height: var(--app-h, 100%); margin: 0; overflow: hidden; position: fixed; top: 0; left: 0; right: 0; bottom: 0; }
-  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #F2F5FA;
-    background-color: #0B111C;
+  html { background: #081230; width: 100%; height: var(--app-h, 100%); margin: 0; overflow: hidden; position: fixed; top: 0; left: 0; right: 0; bottom: 0; }
+  body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-variant-numeric: tabular-nums; color: #F4F7FF;
+    background-color: #0A1738;
     background-image:
-      radial-gradient(520px circle at 50% -6%, rgba(76,141,217,0.22), transparent 62%),
+      radial-gradient(520px 340px at 15% -4%, rgba(76,141,217,0.34), transparent 70%),
       radial-gradient(420px circle at 100% 38%, rgba(214,242,60,0.05), transparent 60%),
-      linear-gradient(180deg, #131B2C 0%, #0E1522 45%, #0A0F19 100%);
+      linear-gradient(180deg, #0E2250 0%, #0A1738 60%, #081230 100%);
     background-size: 100% 100%, 100% 100%, 100% 100%;
     background-repeat: no-repeat;
     background-attachment: fixed, fixed, fixed;
@@ -35,17 +38,17 @@
   input, textarea, select { font-family: inherit; }
   button { font-family: inherit; }
   ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-thumb { background: #2A3550; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: #2C4A8F; border-radius: 3px; }
   .hd { font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; }
-  .mono { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-variant-numeric: tabular-nums; }
-  .card { position: relative; border-radius: 16px !important; border-color: rgba(120,150,205,0.16) !important;
-    background: linear-gradient(180deg, rgba(30,41,66,0.62) 0%, rgba(20,28,44,0.92) 100%) !important;
-    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 28px rgba(0,0,0,0.28); overflow: hidden; }
+  .mono { font-family: inherit; font-variant-numeric: tabular-nums; }
+  .card { position: relative; border-radius: 20px !important; border-color: rgba(120,160,255,0.22) !important;
+    background: linear-gradient(180deg, rgba(26,50,112,0.55) 0%, rgba(15,32,72,0.95) 100%) !important;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 28px rgba(2,8,28,0.35); overflow: hidden; }
   .card::before { content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 1px; pointer-events: none;
     background: linear-gradient(90deg, transparent, rgba(214,242,60,0.55), transparent); }
   .card::after { display: none; }
   .glow { box-shadow: 0 0 0 1px rgba(214,242,60,0.28), 0 8px 24px rgba(214,242,60,0.10); }
-  .scan { height: 1px; background: linear-gradient(90deg, transparent, #2A3550 15%, #2A3550 85%, transparent); }
+  .scan { height: 1px; background: linear-gradient(90deg, transparent, #2C4A8F 15%, #2C4A8F 85%, transparent); }
   .ball-bounce { animation: ballBounce 1.3s cubic-bezier(0.5,0,0.5,1) infinite; transform-origin: 50% 92%; }
   @keyframes bellWiggle {
     0%, 23.3%, 100% { transform: rotate(0deg); }
@@ -206,8 +209,8 @@
     return COURT_CAPACITY[type] || 32;
   }
   var C = {
-    bg: "#0E141F", panel: "#161E2E", panel2: "#1C2740", line: "#2A3550",
-    accent: "#D6F23C", accent2: "#4C8DD9", text: "#F2F5FA", muted: "#8C97B3",
+    bg: "#0A1738", panel: "#122552", panel2: "#1A3270", line: "#2C4A8F",
+    accent: "#D6F23C", accent2: "#4C8DD9", text: "#F4F7FF", muted: "#A9B8DE",
     danger: "#FF6B6B", good: "#57D08C"
   };
   var DEFAULT_ACCENT = "#D6F23C", DEFAULT_ACCENT2 = "#4C8DD9";
@@ -243,7 +246,10 @@
       stripe: ["#FF4D5E", "#F5F0E6", "#FF4D5E"]
     }
   ];
+  // Tema neutral: poner en true para volver a activar los temas de temporada (Navidad, Halloween, etc.)
+  var SEASONAL_ENABLED = false;
   function activeSeasonalTheme() {
+    if (!SEASONAL_ENABLED) return null;
     var todayKey = dateKey(state.now);
     for (var i = 0; i < SEASONAL_THEMES.length; i++) {
       var t = SEASONAL_THEMES[i];
@@ -372,6 +378,19 @@
   // Si agregas un texto nuevo en español, agrégalo a EN_PHRASES (o a EN_PATTERNS si lleva datos dinámicos).
   // ============================================================
   var EN_PHRASES = {
+    "Delegar mi confirmación": "Delegate my confirmation",
+    "Abierto": "Open",
+    "Cerrado": "Closed",
+    "Próximamente": "Soon",
+    "confirmados": "confirmed",
+    "en espera": "waiting",
+    "Mis permisos otorgados": "My granted permissions",
+    "Seleccionado:": "Selected:",
+    "Ya estás confirmado — también puedes confirmar por esta persona": "You're already confirmed — you can also confirm for this person",
+    "Ya estás confirmado — también puedes confirmar por estas personas": "You're already confirmed — you can also confirm for these people",
+    "Puedes confirmar para ti y para esta persona": "You can confirm for yourself and this person",
+    "Puedes confirmar para ti y para estas personas": "You can confirm for yourself and these people",
+    "Hoy juegas": "You play today",
     "PÁDEL DE": "POCKET", "BOLSILLO": "PADEL", "NIVEL": "LEVEL", "Ganados": "Wins", "Jugar": "Play", "🎾 Jugar ahora": "🎾 Play now", "Limpiar todo": "Clear all",
     "Un partido rápido contra la liga, ¿le ganas al final boss Pasquel?": "A quick match against the league, can you beat the final boss Pasquel?",
     "Ver historial completo →": "See full history →", "HISTORIAL COMPLETO": "FULL HISTORY", "← Volver": "← Back", "Juegos": "Games",
@@ -628,6 +647,9 @@
     [/^▲(\d+) lugares$/, function (m, n) { return "▲" + n + (n === "1" ? " spot" : " spots"); }],
     [/^(\d+) seguidas$/, "$1 in a row"],
     [/^Hola, (.+)$/, "Hi, $1"],
+    [/^(.+) cobra \$(\d+) CAD directo a cada jugador\.$/, "$1 charges $$$2 CAD directly to each player."],
+    [/^\$(\d+) CAD por jugador\.$/, "$$$1 CAD per player."],
+    [/^Hoy juegas — (.+)$/, "You play today — $1"],
     [/^ganó (.+)$/, "$1 won"],
     [/^faltan (\d+)$/i, "$1 missing"]
   ];
@@ -1427,6 +1449,32 @@
     return buildCourts(getConfirmed(type));
   }
 
+
+  var UI_ICONS = {
+    inicio: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 15l2 2 4-4M8 3v4M16 3v4"/>',
+    canchas: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 5v14M17 5v14M7 12h10"/>',
+    ranking: '<path d="M5 20V12M12 20V5M19 20V9"/>',
+    quiniela: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+    reglas: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    admin: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+    torneo: '<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8"/>',
+    bell: '<path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/>',
+    refresh: '<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>',
+    calplus: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M12 13v4M10 15h4"/>',
+    pin: '<path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M17 5a3.5 3.5 0 010 7M22 20c0-3-2-4.8-5-5.3"/>',
+    check: '<path d="M5 12l5 5 9-10"/>',
+    chev: '<path d="M9 6l6 6-6 6"/>',
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+    card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>'
+  };
+  function uiIcon(name, size) {
+    size = size || 20;
+    return '<svg aria-hidden="true" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block">' + (UI_ICONS[name] || "") + '</svg>';
+  }
+
   function logoMark(size, withText) {
     var s = size || 44;
     var theme = activeSeasonalTheme();
@@ -1899,7 +1947,7 @@
       fetchMyResults(state.player.id).then(function (r) { state.myResults = r; state.myResultsLoaded = true; render(); });
     }
     var html = '<div class="card glow" style="background:' + C.panel + ';border-radius:14px;padding:18px;border:1px solid ' + C.line + ';margin-bottom:16px">';
-    html += '<div class="hd" style="font-size:15px;color:' + C.accent + ';margin-bottom:2px">🎾 Hoy juegas — ' + m.label + '</div>';
+    html += '<div style="font-size:18px;font-weight:800;color:' + C.accent + ';margin-bottom:2px">Hoy juegas — ' + m.label + '</div>';
     html += '<div style="font-size:11.5px;color:' + C.muted + ';margin-bottom:12px">' + m.venue + ' · Cancha ' + String.fromCharCode(65 + info.courtIndex) + ' · 8:00pm</div>';
 
     html += '<div style="font-size:11px;color:' + C.muted + ';margin-bottom:6px;font-weight:600">CON QUIÉN JUEGAS</div>';
@@ -1923,7 +1971,7 @@
       html += '</div>';
     }
 
-    html += '<div style="font-size:11px;color:' + C.muted + ';margin-top:12px">📝 La captura de resultados se abre a las 9:15pm, aquí abajo.</div>';
+    html += '<div style="font-size:12px;color:' + C.muted + ';margin-top:12px;display:flex;align-items:center;gap:6px">' + uiIcon("clock", 14) + 'La captura de resultados se abre a las 9:15pm, aquí abajo.</div>';
     html += '</div>';
     return html;
   }
@@ -1984,29 +2032,30 @@
     return html;
   }
 
+  function delegateGrantedList() {
+    return state.myDelegationsGranted.filter(function (d) { return d.status === "pending" || d.status === "accepted"; });
+  }
+  function delegateGrantedHtml() {
+    var granted = delegateGrantedList();
+    if (!granted.length) return "";
+    var html = '<div style="margin-top:14px;border-top:1px solid ' + C.line + ';padding-top:12px">';
+    html += '<div style="font-size:11px;letter-spacing:0.12em;color:' + C.muted + ';margin-bottom:4px;font-weight:700">MIS PERMISOS OTORGADOS · ' + granted.length + '</div>';
+    granted.forEach(function (g, i) {
+      html += '<div style="padding:10px 0;' + (i < granted.length - 1 ? "border-bottom:1px solid " + C.line : "") + '">';
+      html += '<div style="font-size:14px"><b>' + esc(g.delegate_name) + '</b> · ' + (g.session_type === "lunes" ? "Lunes" : "Miércoles") + ' ' + fmtShort(new Date(g.session_date + "T12:00:00")) + '</div>';
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px"><span style="font-size:12.5px;font-weight:600;color:' + (g.status === "pending" ? "#F2C94C" : C.good) + '">' + (g.status === "pending" ? "esperando que acepte" : "ya aceptó") + '</span>';
+      html += '<button onclick="AppActions.cancelDelegation(\'' + g.id + '\')" style="min-height:36px;padding:0 14px;border-radius:10px;border:1px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';font-weight:600;font-size:12.5px;cursor:pointer">Cancelar permiso</button></div>';
+      html += '</div>';
+    });
+    return html + '</div>';
+  }
   function renderDelegateSection() {
     var nextLunes = futureOccurrences("lunes", 1)[0];
     var nextMiercoles = futureOccurrences("miercoles", 1)[0];
     var defaultType = nextLunes.date <= nextMiercoles.date ? "lunes" : "miercoles";
     var defaultKey = defaultType === "lunes" ? nextLunes.key : nextMiercoles.key;
-    var html = '<div class="card" style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px;padding:14px;margin-top:14px">';
-    html += '<div class="hd" style="font-size:13px;color:' + C.muted + ';margin-bottom:8px">🤝 DELEGAR MI CONFIRMACIÓN</div>';
-    html += '<div style="font-size:11.5px;color:' + C.muted + ';margin-bottom:10px">Dale permiso a alguien de confirmar por ti en un lunes o miércoles futuro — aunque ya estés confirmado en los próximos.</div>';
-    html += '<button onclick="AppActions.openDelegateModal(\'' + defaultType + '\', \'' + defaultKey + '\')" style="width:100%;padding:10px;border-radius:9px;border:1px solid ' + C.accent + ';background:transparent;color:' + C.accent + ';font-weight:600;font-size:12.5px;cursor:pointer">🤝 Delegar mi confirmación</button>';
-    var granted = state.myDelegationsGranted.filter(function (d) { return d.status === "pending" || d.status === "accepted"; });
-    if (granted.length) {
-      html += '<div style="margin-top:12px;border-top:1px solid ' + C.line + ';padding-top:10px">';
-      html += '<div style="font-size:11px;color:' + C.muted + ';margin-bottom:6px;font-weight:600">MIS PERMISOS OTORGADOS</div>';
-      granted.forEach(function (g, i) {
-        html += '<div style="padding:8px 0;' + (i < granted.length - 1 ? "border-bottom:1px solid " + C.line : "") + '">';
-        html += '<div style="font-size:12px">🤝 <b>' + esc(g.delegate_name) + '</b> — ' + (g.session_type === "lunes" ? "Lunes" : "Miércoles") + ' ' + fmtShort(new Date(g.session_date + "T12:00:00")) + ' — ' + (g.status === "pending" ? "esperando que acepte" : "ya aceptó") + '</div>';
-        html += '<button onclick="AppActions.cancelDelegation(\'' + g.id + '\')" style="margin-top:5px;font-size:10.5px;padding:4px 9px;border-radius:6px;border:1px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';cursor:pointer">Cancelar permiso</button>';
-        html += '</div>';
-      });
-      html += '</div>';
-    }
-    html += '</div>';
-    return html;
+    var n = delegateGrantedList().length;
+    return '<button onclick="AppActions.openDelegateModal(\'' + defaultType + '\', \'' + defaultKey + '\')" style="width:100%;margin-top:14px;min-height:54px;border-radius:16px;border:1px solid rgba(120,160,255,0.3);background:rgba(255,255,255,0.06);color:' + C.text + ';display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:600;font-size:15px;cursor:pointer"><span style="display:flex;align-items:center;gap:10px"><span style="color:' + C.accent + ';display:flex">' + uiIcon("users", 20) + '</span>Delegar mi confirmación</span><span style="display:flex;align-items:center;gap:8px">' + (n ? '<span style="background:' + C.accent + ';color:' + C.bg + ';border-radius:999px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;padding:0 6px">' + n + '</span>' : '') + '<span style="color:' + C.muted + ';display:flex">' + uiIcon("chev", 20) + '</span></span></button>';
   }
   // ============================================================
   // Exportar sesión confirmada a calendario (.ics)
@@ -2065,6 +2114,33 @@
     return lines.join("\r\n");
   }
 
+  function reservaSelType() {
+    var sel = state.reservaSel;
+    if (sel === "lunes" || sel === "miercoles") return sel;
+    var ms = metas(), ts = ["lunes", "miercoles"];
+    var needs = ts.filter(function (x) { var mm = ms[x]; return state.now >= mm.opensAt && state.now <= mm.closesAt && !myStatus(x); });
+    var pool = needs.length ? needs : ts;
+    return (pool.length === 1 || ms[pool[0]].date <= ms[pool[1]].date) ? pool[0] : pool[1];
+  }
+  function reservaSelectorHtml(sel) {
+    var ms = metas();
+    var html = '<div style="display:flex;gap:4px;background:rgba(8,18,46,0.55);border:1px solid rgba(120,160,255,0.18);border-radius:18px;padding:4px;margin-bottom:14px">';
+    ["lunes", "miercoles"].forEach(function (x) {
+      var mm = ms[x], st = myStatus(x), cp = capacityFor(x, mm.key), on = x === sel;
+      var isOpenX = state.now >= mm.opensAt && state.now <= mm.closesAt, notYetX = state.now < mm.opensAt;
+      var txt, col;
+      if (st && st.confirmed) { txt = t("✓ Confirmado") + " · #" + st.position; col = C.good; }
+      else if (st) { txt = t("En lista de espera") + " · #" + (st.position - cp); col = "#F2C94C"; }
+      else if (isOpenX) { txt = t("Abierto") + " · " + getConfirmed(x).length + "/" + cp; col = C.accent; }
+      else if (notYetX) { txt = t("Próximamente"); col = C.muted; }
+      else { txt = t("Cerrado"); col = C.muted; }
+      var dn = mm.date.toLocaleDateString(uiLocale(), { day: "numeric" });
+      html += '<button onclick="AppActions.setReservaSel(\'' + x + '\')" aria-pressed="' + (on ? "true" : "false") + '" style="flex:1;min-width:0;min-height:56px;border-radius:14px;border:1.5px solid ' + (on ? C.accent : "transparent") + ';background:' + (on ? C.panel2 : "transparent") + ';color:' + C.text + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0 4px">';
+      html += '<span style="font-weight:700;font-size:15px">' + mm.label + ' ' + dn + '</span><span style="font-size:12px;font-weight:600;color:' + col + ';white-space:nowrap">' + txt + '</span></button>';
+    });
+    return html + '</div>';
+  }
+
   function sessionCard(type) {
     var m = metas()[type];
     var status = myStatus(type);
@@ -2073,95 +2149,79 @@
     var waitCount = getWaitlist(type).length;
     var isOpen = state.now >= m.opensAt && state.now <= m.closesAt;
     var notYetOpen = state.now < m.opensAt;
-
-    var html = '<div class="card glow" style="background:' + C.panel + ';border-radius:14px;padding:18px;border:1px solid ' + C.line + '">';
-    html += '<div style="display:flex;justify-content:space-between;align-items:flex-start">';
-    html += '<div><div class="hd" style="font-size:20px">' + m.label + '</div><div style="color:' + C.muted + ';font-size:12.5px;margin-top:2px">' + fmtLong(m.date) + '</div></div>';
-    html += '</div>';
-    html += '<div style="display:flex;gap:14px;margin-top:12px;font-size:12.5px;color:' + C.muted + '">';
-    html += '<div>📍 ' + m.venue + ', ' + m.zone + '</div><div>🕗 8:00–9:30 PM</div><div class="mono">💲' + m.price + ' CAD</div></div>';
+    var dayTxt = m.date.toLocaleDateString(uiLocale(), { day: "numeric", month: "long" });
+    var chip = function (ic, txt) {
+      return '<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.07);border-radius:999px;padding:7px 11px;font-size:12.5px;color:' + C.text + ';font-weight:500"><span style="color:' + C.muted + ';display:flex">' + uiIcon(ic, 14) + '</span>' + txt + '</span>';
+    };
+    var calBtn = (status && status.confirmed) ? '<button onclick="AppActions.downloadSessionIcs(\'' + type + '\')" aria-label="' + t("Agregar a mi calendario") + '" title="' + t("Agregar a mi calendario") + '" style="flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(76,141,217,0.7);background:rgba(76,141,217,0.12);color:#9CC4F5;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">' + uiIcon("calplus", 20) + '</button>' : "";
+    var parts = [];
+    // título + sede + horario
+    parts.push('<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px"><div style="font-weight:800;font-size:21px;letter-spacing:-0.01em;line-height:1.2;padding-top:6px">' + m.label + ' ' + dayTxt + '</div>' + calBtn + '</div><div style="display:flex;flex-wrap:wrap;gap:6px">' + chip("pin", esc(m.venue)) + chip("clock", "8:00–9:30 PM") + '</div></div>');
     if (m.override && m.override.note) {
-      html += '<div style="margin-top:10px;padding:8px 11px;border-radius:9px;background:' + C.panel2 + ';border:1px solid #F2C94C;font-size:11.5px;color:#F2C94C">⚠️ ' + esc(m.override.note) + '</div>';
+      parts.push('<div style="padding:10px 12px;border-radius:12px;background:rgba(242,201,76,0.10);border:1px solid #F2C94C;font-size:12px;color:#F2C94C;display:flex;gap:8px;align-items:flex-start"><span style="margin-top:1px">' + uiIcon("alert", 16) + '</span><span>' + esc(m.override.note) + '</span></div>');
     }
-
-    html += '<div style="display:flex;gap:8px;margin-top:14px">';
-    html += '<div style="flex:1;background:' + C.panel2 + ';border-radius:10px;padding:9px 10px;text-align:center;border:1px solid ' + C.line + '">';
-    html += '<div class="mono" style="font-size:19px;font-weight:700;color:' + C.accent + '">' + confirmedCount + '<span style="font-size:12px;color:' + C.muted + '">/' + cap + '</span></div>';
-    html += '<div style="font-size:9.5px;color:' + C.muted + ';text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">' + t("Confirmados") + '</div></div>';
-    html += '<div style="flex:1;background:' + C.panel2 + ';border-radius:10px;padding:9px 10px;text-align:center;border:1px solid ' + (waitCount > 0 ? "#F2C94C" : C.line) + '">';
-    html += '<div class="mono" style="font-size:19px;font-weight:700;color:' + (waitCount > 0 ? "#F2C94C" : C.muted) + '">' + waitCount + '</div>';
-    html += '<div style="font-size:9.5px;color:' + C.muted + ';text-transform:uppercase;letter-spacing:0.5px;margin-top:1px">' + t("En espera") + '</div></div>';
-    html += '</div>';
-
-    html += '<div class="scan" style="margin:14px 0"></div>';
+    // ocupación
+    var filled = Math.min(confirmedCount, cap), segs = "";
+    for (var si = 0; si < cap; si++) segs += '<span style="flex:1;height:8px;border-radius:4px;background:' + (si < filled ? C.accent : "rgba(255,255,255,0.12)") + '"></span>';
+    parts.push('<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:flex-end;justify-content:space-between"><div><span class="mono" style="font-weight:800;font-size:28px;color:' + C.accent + ';line-height:1">' + confirmedCount + '</span><span class="mono" style="font-size:16px;color:' + C.muted + ';font-weight:600">/' + cap + '</span><span style="font-size:13px;color:' + C.muted + ';margin-left:8px">' + t("confirmados") + '</span></div><span class="mono" style="font-size:13px;font-weight:600;color:' + (waitCount > 0 ? "#F2C94C" : C.muted) + '">' + waitCount + ' ' + t("en espera") + '</span></div><div style="display:flex;gap:4px">' + segs + '</div></div>');
 
     var pastDeadline = state.now > m.cancelDeadline && !(status && !status.confirmed);
+    var delegBox = function (inner) { return '<div style="background:rgba(76,141,217,0.14);border:1px solid rgba(76,141,217,0.55);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px">' + inner + '</div>'; };
+    var delegTitle = function (txt) { return '<div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#9CC4F5;padding-bottom:4px"><span style="display:flex">' + uiIcon("users", 18) + '</span>' + txt + '</div>'; };
+    var delegCheck = function (checked, onch, label) { return '<label style="display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px;cursor:pointer"><input type="checkbox" ' + (checked ? "checked" : "") + ' onchange="' + onch + '" style="width:20px;height:20px;accent-color:' + C.accent + '"/> ' + label + '</label>'; };
+    var primaryBtn = function (onclick, label) { return '<button onclick="' + onclick + '" style="width:100%;min-height:50px;border-radius:14px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 0 22px rgba(214,242,60,0.28)">' + label + '</button>'; };
     if (status) {
-      html += '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">';
-      if (status.confirmed) html += '<span style="color:' + C.good + ';font-size:13.5px;font-weight:600">' + t("✓ Confirmado") + ' · ' + t("lugar #").replace("#", "") + '<span class="mono">#' + status.position + '</span></span>';
-      else html += '<span style="color:#F2C94C;font-size:13.5px;font-weight:600">' + t("En lista de espera") + ' · <span class="mono">#' + (status.position - cap) + '</span></span>';
-      html += '</div>';
-      html += '<div class="mono" style="font-size:10.5px;color:' + C.muted + ';margin:-6px 0 10px">' + t("registrado") + ' ' + fmtExact(status.ts) + '</div>';
-      if (status.confirmed) {
-        html += '<button onclick="AppActions.downloadSessionIcs(\'' + type + '\')" style="display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px;margin-bottom:10px;border-radius:9px;border:1px solid ' + C.line + ';background:' + C.panel2 + ';color:' + C.text + ';font-weight:600;font-size:12.5px;cursor:pointer">📅 ' + t("Agregar a mi calendario") + '</button>';
-      }
+      var okBox = status.confirmed;
+      var boxCol = okBox ? C.good : "#F2C94C", boxBg = okBox ? "rgba(87,208,140,0.12)" : "rgba(242,201,76,0.10)", boxBd = okBox ? "rgba(87,208,140,0.5)" : "rgba(242,201,76,0.5)";
+      var stTxt = okBox ? (t("✓ Confirmado").replace("✓ ", "") + ' · ' + t("lugar #").replace("#", "") + '<span class="mono">#' + status.position + '</span>') : (t("En lista de espera") + ' · <span class="mono">#' + (status.position - cap) + '</span>');
+      parts.push('<div style="background:' + boxBg + ';border:1px solid ' + boxBd + ';border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px"><span style="width:36px;height:36px;border-radius:50%;background:' + boxCol + ';color:' + C.bg + ';display:flex;align-items:center;justify-content:center;flex:none">' + uiIcon(okBox ? "check" : "clock", 20) + '</span><div><div style="font-weight:700;font-size:15px;color:' + boxCol + '">' + stTxt + '</div><div class="mono" style="font-size:12px;color:' + C.muted + ';margin-top:2px">' + t("registrado") + ' ' + fmtExact(status.ts) + '</div></div></div>');
       if (pastDeadline) {
-        html += '<div style="background:' + C.panel2 + ';border:1px solid ' + C.danger + ';border-radius:10px;padding:10px 12px">';
-        html += '<div style="font-size:12.5px;color:' + C.danger + ';font-weight:600">⚠ Ya pasó el límite de cancelación (' + fmtDT(m.cancelDeadline) + ')</div>';
-        html += '<div style="font-size:11.5px;color:' + C.muted + ';margin-top:4px;line-height:1.5">Para cancelar después de este horario, contacta directamente a un administrador (Pablo Cuevas o Mauricio Caso) para organizar tu lugar.</div>';
-        html += '</div>';
+        parts.push('<div style="background:rgba(255,107,107,0.10);border:1px solid ' + C.danger + ';border-radius:16px;padding:12px 14px"><div style="font-size:13px;color:' + C.danger + ';font-weight:600">Ya pasó el límite de cancelación (' + fmtDT(m.cancelDeadline) + ')</div><div style="font-size:12px;color:' + C.muted + ';margin-top:4px;line-height:1.5">Para cancelar después de este horario, contacta directamente a un administrador (Pablo Cuevas o Mauricio Caso) para organizar tu lugar.</div></div>');
       } else {
-        html += '<button onclick="AppActions.cancelSession(\'' + type + '\')" style="width:100%;padding:10px;border-radius:9px;border:1px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';font-weight:600;font-size:13.5px;cursor:pointer">' + t("Cancelar mi lugar") + '</button>';
-        html += '<div style="font-size:11px;color:' + C.muted + ';margin-top:8px">' + (status && !status.confirmed ? "Estás en lista de espera — puedes cancelar cuando quieras, sin límite de tiempo." : t("Sin penalidad hasta") + ' ' + fmtDT(m.cancelDeadline) + '.') + '</div>';
+        parts.push('<div style="display:flex;flex-direction:column;gap:8px"><button onclick="AppActions.cancelSession(\'' + type + '\')" style="width:100%;min-height:46px;border-radius:14px;border:1.5px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';font-weight:700;font-size:14px;cursor:pointer">' + t("Cancelar mi lugar") + '</button><div style="font-size:12px;color:' + C.muted + ';text-align:center">' + (status && !status.confirmed ? "Estás en lista de espera — puedes cancelar cuando quieras, sin límite de tiempo." : t("Sin penalidad hasta") + ' ' + fmtDT(m.cancelDeadline) + '.') + '</div></div>');
       }
       if (isOpen) {
         var acceptedDelegsConfirmed = state.myDelegationsReceived.filter(function (d) { return d.status === "accepted" && d.session_type === type && d.session_date === m.key; });
         if (acceptedDelegsConfirmed.length) {
-          html += '<div style="background:' + C.panel2 + ';border:1px solid ' + C.accent + ';border-radius:10px;padding:10px 12px;margin-top:10px">';
-          html += '<div style="font-size:12px;color:' + C.accent + ';font-weight:600;margin-bottom:8px">🤝 Ya estás confirmado — también puedes confirmar por ' + (acceptedDelegsConfirmed.length === 1 ? "esta persona" : "estas personas") + '</div>';
+          var inner1 = delegTitle('Ya estás confirmado — también puedes confirmar por ' + (acceptedDelegsConfirmed.length === 1 ? "esta persona" : "estas personas"));
           acceptedDelegsConfirmed.forEach(function (d) {
             var forThem2 = state.confirmWithDelegation["them_" + d.id] !== false;
-            html += '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px;cursor:pointer"><input type="checkbox" ' + (forThem2 ? "checked" : "") + ' onchange="AppActions.toggleConfirmForDelegation(\'them_' + d.id + '\')"/> Confirmar para ' + esc(d.delegator_name) + '</label>';
+            inner1 += delegCheck(forThem2, "AppActions.toggleConfirmForDelegation(\'them_" + d.id + "\')", 'Confirmar para ' + esc(d.delegator_name));
           });
-          html += '<button onclick="AppActions.confirmSessionWithDelegation(\'' + type + '\', \'' + m.key + '\')" style="width:100%;margin-top:10px;padding:9px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:700;font-size:13px;cursor:pointer">Confirmar seleccionados</button>';
-          html += '</div>';
+          parts.push(delegBox(inner1) + '<div style="height:0"></div>' + primaryBtn("AppActions.confirmSessionWithDelegation(\'" + type + "\', \'" + m.key + "\')", "Confirmar seleccionados"));
         }
       }
     } else if (notYetOpen) {
       var cd = fmtCountdown(m.opensAt);
       var urgent = (m.opensAt - state.now) <= 3 * 3600000;
       if (urgent) {
-        html += '<div class="glow" style="background:' + C.panel2 + ';border:1px solid ' + C.accent + ';border-radius:10px;padding:10px 12px;text-align:center">';
-        html += '<div style="font-size:12px;color:' + C.accent + ';font-weight:600">🔔 ' + t("¡Las confirmaciones abren pronto!") + '</div>';
-        html += '<div class="mono" style="font-size:18px;font-weight:700;color:' + C.text + ';margin-top:3px">' + cd + '</div>';
-        html += '<div class="mono" style="font-size:10.5px;color:' + C.muted + ';margin-top:2px">' + fmtDT(m.opensAt) + '</div></div>';
+        parts.push('<div style="background:rgba(214,242,60,0.08);border:1px solid ' + C.accent + ';border-radius:16px;padding:12px 14px;text-align:center"><div style="font-size:13px;color:' + C.accent + ';font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px">' + uiIcon("bell", 16) + t("¡Las confirmaciones abren pronto!") + '</div><div class="mono" style="font-size:20px;font-weight:800;color:' + C.text + ';margin-top:4px">' + cd + '</div><div class="mono" style="font-size:11px;color:' + C.muted + ';margin-top:2px">' + fmtDT(m.opensAt) + '</div></div>');
       } else {
-        html += '<div style="color:' + C.muted + ';font-size:13px">' + t("Las confirmaciones abren") + '</div>';
-        html += '<div class="mono" style="font-size:14.5px;font-weight:600;margin-top:2px">' + fmtDT(m.opensAt) + '</div>';
-        if (cd) html += '<div class="mono" style="font-size:12px;color:' + C.accent + ';margin-top:4px">⏳ ' + t("en") + ' ' + cd + '</div>';
+        parts.push('<div><div style="color:' + C.muted + ';font-size:13px">' + t("Las confirmaciones abren") + '</div><div class="mono" style="font-size:15px;font-weight:700;margin-top:2px">' + fmtDT(m.opensAt) + '</div>' + (cd ? '<div class="mono" style="font-size:12.5px;color:' + C.accent + ';margin-top:4px;display:flex;align-items:center;gap:6px">' + uiIcon("clock", 14) + t("en") + ' ' + cd + '</div>' : '') + '</div>');
       }
     } else if (isOpen) {
       var acceptedDelegs = state.myDelegationsReceived.filter(function (d) { return d.status === "accepted" && d.session_type === type && d.session_date === m.key; });
       if (acceptedDelegs.length) {
         var meKey = "me_" + type + "_" + m.key;
         var forMe = state.confirmWithDelegation[meKey] !== false;
-        html += '<div style="background:' + C.panel2 + ';border:1px solid ' + C.accent + ';border-radius:10px;padding:10px 12px;margin-bottom:10px">';
-        html += '<div style="font-size:12px;color:' + C.accent + ';font-weight:600;margin-bottom:8px">🤝 Puedes confirmar para ti y para ' + (acceptedDelegs.length === 1 ? "esta persona" : "estas personas") + '</div>';
-        html += '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:6px;cursor:pointer"><input type="checkbox" ' + (forMe ? "checked" : "") + ' onchange="AppActions.toggleConfirmForDelegation(\'' + meKey + '\')"/> Confirmar para mí</label>';
+        var inner2 = delegTitle('Puedes confirmar para ti y para ' + (acceptedDelegs.length === 1 ? "esta persona" : "estas personas"));
+        inner2 += delegCheck(forMe, "AppActions.toggleConfirmForDelegation(\'" + meKey + "\')", 'Confirmar para mí');
         acceptedDelegs.forEach(function (d) {
           var forThem = state.confirmWithDelegation["them_" + d.id] !== false;
-          html += '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px;cursor:pointer"><input type="checkbox" ' + (forThem ? "checked" : "") + ' onchange="AppActions.toggleConfirmForDelegation(\'them_' + d.id + '\')"/> Confirmar para ' + esc(d.delegator_name) + '</label>';
+          inner2 += delegCheck(forThem, "AppActions.toggleConfirmForDelegation(\'them_" + d.id + "\')", 'Confirmar para ' + esc(d.delegator_name));
         });
-        html += '</div>';
-        html += '<button onclick="AppActions.confirmSessionWithDelegation(\'' + type + '\', \'' + m.key + '\')" class="glow" style="width:100%;padding:12px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:700;font-size:14.5px;cursor:pointer">Confirmar seleccionados</button>';
+        parts.push(delegBox(inner2));
+        parts.push(primaryBtn("AppActions.confirmSessionWithDelegation(\'" + type + "\', \'" + m.key + "\')", "Confirmar seleccionados"));
       } else {
-        html += '<button onclick="AppActions.confirmSession(\'' + type + '\')" class="glow" style="width:100%;padding:12px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:700;font-size:14.5px;cursor:pointer">' + t("Confirmar") + ' ' + m.label + '</button>';
+        parts.push(primaryBtn("AppActions.confirmSession(\'" + type + "\')", t("Confirmar") + ' ' + m.label));
       }
     } else {
-      html += '<div style="color:' + C.muted + ';font-size:13px">' + t("Confirmaciones cerradas para esta sesión.") + '</div>';
+      parts.push('<div style="color:' + C.muted + ';font-size:13px">' + t("Confirmaciones cerradas para esta sesión.") + '</div>');
     }
-    html += '</div>';
-    return html;
+    // costo (ya no va en la tarjeta)
+    var payTxt = m.venue === "The District" ? (esc(m.venue) + " cobra $" + m.price + " CAD directo a cada jugador.") : ("$" + m.price + " CAD por jugador.");
+    parts.push('<div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:' + C.muted + '">' + uiIcon("card", 16) + payTxt + '</div>');
+    return '<div class="card" style="background:' + C.panel + ';border-radius:22px;padding:16px;border:1px solid ' + C.line + ';display:flex;flex-direction:column;gap:16px">' + parts.join("") + '</div>';
   }
 
   function fetchAllMyResults(playerId) {
@@ -2205,19 +2265,6 @@
       body: lines.join("\n"), ref_session_type: type, ref_session_date: dateKeyStr
     };
   }
-  // Compartir en WhatsApp: abre WhatsApp con el texto listo para elegir el chat o grupo
-  function openWhatsAppShare(text) {
-    var url = "https://wa.me/?text=" + encodeURIComponent(text), w = null;
-    try { w = window.open(url, "_blank"); } catch (e) {}
-    if (!w) window.location.href = url;
-  }
-  function waShareBtn(onclick, extra) {
-    return '<button onclick="' + onclick + '" style="width:100%;padding:12px;border-radius:11px;border:none;background:#25D366;color:#062b12;font-weight:800;font-size:14px;cursor:pointer;' + (extra || "") + '">💬 Compartir en WhatsApp</button>';
-  }
-  function jornadaShareText(heading, sub, lines, foot) {
-    return "📊 " + heading + "\n" + sub + "\n\n" + lines.join("\n") + (foot ? "\n" + foot : "") + "\n\nUnión Pádel 🎾\nhttps://unionpadel.app";
-  }
-  function sessionSubtitle(type, dateStr) { return (type === "lunes" ? "Lunes · Court X" : "Miércoles · The District") + " · " + fmtShort(new Date(dateStr + "T12:00:00")); }
   function sessionHighlights(courts, rankBefore, after) {
     var lines = [], n = 0, king = null, riser = null;
     courts.forEach(function (court, ci) {
@@ -2335,10 +2382,7 @@
       var kings = rows.filter(function (r) { return r.court_index === 0 && r.position === 1; });
       var riser = null; rows.forEach(function (r) { var e = byName[normalizeName(r.player_name)]; if (e && e.previousRank != null) { var dlt = e.previousRank - e.rank; if (dlt > 0 && (!riser || dlt > riser.d)) riser = { n: r.player_name, d: dlt, rank: e.rank }; } });
       var courts = {}; rows.forEach(function (r) { courts[r.court_index] = 1; });
-      var lines = [], shareLines = [];
-      if (kings.length) shareLines.push("👑 Rey de la Cancha A: " + kings[0].player_name);
-      if (riser) shareLines.push("🚀 Subió más lugares: " + riser.n + " (+" + riser.d + ", ahora #" + riser.rank + ")");
-      shareLines.push(rows.length + " jugadores · " + Object.keys(courts).length + " canchas");
+      var lines = [];
       if (me && me.position) {
         var e0 = byName[normalizeName(me.player_name)], dm = e0 && e0.previousRank != null ? e0.previousRank - e0.rank : null;
         lines.push('<div style="background:' + C.panel2 + ';border-radius:10px;padding:10px;margin-bottom:8px">👤 <b>Tu jornada:</b> ' + ordSp(me.position) + ' en la Cancha ' + String.fromCharCode(65 + me.court_index) + (dm ? ' · ' + (dm > 0 ? '▲ subiste ' + dm : '▼ bajaste ' + (-dm)) + (Math.abs(dm) === 1 ? ' lugar' : ' lugares') : '') + (e0 ? ' · ahora #' + e0.rank : '') + '</div>');
@@ -2349,8 +2393,7 @@
       D.a = {
         id: "jornada:" + f.session_type + ":" + f.session_date, kicker: "📊 RESUMEN DE LA JORNADA",
         title: (f.session_type === "lunes" ? "Lunes · Court X" : "Miércoles · The District") + " · " + fmtShort(new Date(f.session_date + "T12:00:00")),
-        text: '<div style="text-align:left;line-height:1.6">' + lines.join("") + '</div>', image: null, button: "Cerrar",
-        share: jornadaShareText("Resumen de la jornada", sessionSubtitle(f.session_type, f.session_date), shareLines)
+        text: '<div style="text-align:left;line-height:1.6">' + lines.join("") + '</div>', image: null, button: "Cerrar"
       };
       render();
       });
@@ -2493,8 +2536,8 @@
     var m = state.delegateModal;
     if (!m) return "";
     var html = '<div onclick="AppActions.closeDelegateModal()" style="position:fixed;inset:0;z-index:98;background:rgba(0,0,0,0.55)"></div>';
-    html += '<div style="position:fixed;left:14px;right:14px;top:50%;transform:translateY(-50%);max-height:80vh;overflow-y:auto;background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:14px;padding:18px;z-index:99;max-width:420px;margin:0 auto">';
-    html += '<div style="font-weight:700;font-size:15px;margin-bottom:4px">🤝 Delegar mi confirmación</div>';
+    html += '<div style="position:fixed;left:14px;right:14px;top:50%;transform:translateY(-50%);max-height:80vh;overflow-y:auto;background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:22px;padding:18px;z-index:99;max-width:420px;margin:0 auto">';
+    html += '<div style="font-weight:800;font-size:20px;margin-bottom:6px">Delegar mi confirmación</div>';
     html += '<div style="font-size:12px;color:' + C.muted + ';margin-bottom:14px">Elige la fecha y a quién le das permiso de confirmar por los dos.</div>';
     html += '<div class="hd" style="font-size:11px;color:' + C.muted + ';margin-bottom:6px">FECHA</div>';
     html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">';
@@ -2513,13 +2556,15 @@
       html += '</div>';
     }
     if (m.candidateId) {
-      html += '<div style="font-size:12.5px;color:' + C.accent + ';margin-bottom:10px">✓ Seleccionado: ' + esc(m.candidateName) + '</div>';
+      html += '<div style="font-size:12.5px;color:' + C.accent + ';margin-bottom:10px">Seleccionado: ' + esc(m.candidateName) + '</div>';
     }
     if (m.error) html += '<div style="font-size:12px;color:' + C.danger + ';margin-bottom:10px">' + esc(m.error) + '</div>';
     html += '<div style="display:flex;gap:8px">';
     html += '<button onclick="AppActions.closeDelegateModal()" style="flex:1;padding:11px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.muted + ';font-size:13px;cursor:pointer">Cancelar</button>';
     html += '<button onclick="AppActions.sendDelegation()" ' + (m.sending ? "disabled" : "") + ' style="flex:1;padding:11px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:700;font-size:13px;cursor:pointer">' + (m.sending ? "Enviando..." : "Enviar permiso") + '</button>';
-    html += '</div></div>';
+    html += '</div>';
+    html += delegateGrantedHtml();
+    html += '</div>';
     return html;
   }
   var NOTIFS_COLLAPSED = 5;
@@ -2658,20 +2703,20 @@
       html += '<path d="M0,12 Q9.5,3 19,12 Q28.5,3 38,12 Q47.5,3 57,12 Q66.5,3 76,12 Q85.5,3 95,12 Q104.5,3 114,12 Q123.5,3 133,12 Q142.5,3 152,12 Q161.5,3 171,12 Q180.5,3 190,12 Q199.5,3 209,12 Q218.5,3 228,12 Q237.5,3 247,12 Q256.5,3 266,12 Q275.5,3 285,12 Q294.5,3 304,12 Q313.5,3 323,12 Q332.5,3 342,12 Q351.5,3 361,12 Q370.5,3 380,12 Z" fill="' + C.bg + '"/>';
       html += '</svg>';
     }
-    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:' + (hw ? "40px 18px 12px" : "12px 18px") + ';border-bottom:1px solid rgba(120,150,205,0.14);background:linear-gradient(180deg, rgba(19,27,44,0.72), rgba(14,21,34,0.55));position:relative;overflow:hidden">';
-    html += courtWatermark();
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:' + (hw ? "40px 16px 10px" : "10px 16px 8px") + ';position:relative;overflow:hidden">';
     if (hw) html += theme.banner === "navidad" ? navidadBanner() : halloweenBanner();
-    html += '<div style="display:flex;align-items:center;gap:9px;position:relative">' + logoMark(30, false) + '<div class="hd mono" style="font-size:13px;line-height:1.05;letter-spacing:2.2px;font-weight:800">UNIÓN<br><span style="color:' + (theme && theme.banner ? theme.accent : C.accent) + '">PÁDEL</span></div>' + (theme && theme.headerBadge ? '<span style="font-size:14px">' + theme.headerBadge + '</span>' : '') + '</div>';
-    html += '<div style="display:flex;align-items:center;gap:8px;position:relative">';
+    html += '<div style="display:flex;align-items:center;gap:9px;position:relative">' + logoMark(30, false) + '<div style="font-size:14px;letter-spacing:0.07em;font-weight:800;white-space:nowrap">UNIÓN <span style="color:' + (theme && theme.banner ? theme.accent : C.accent) + '">PÁDEL</span></div>' + (theme && theme.headerBadge ? '<span style="font-size:14px">' + theme.headerBadge + '</span>' : '') + '</div>';
+    html += '<div style="display:flex;align-items:center;gap:6px;position:relative">';
+    var rb = 'width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,0.08);color:' + C.text + ';cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;padding:0';
     if (state.player) {
       if (!liveState().unavailable) {
         var LV = liveState();
-        html += '<button onclick="AppActions.toggleLive()" title="Jugadores conectados" style="background:transparent;border:1px solid ' + (LV.open ? C.good : C.line) + ';color:' + C.text + ';cursor:pointer;font-size:12px;padding:6px 9px;border-radius:8px" class="mono"><span style="color:' + (LV.count > 0 ? C.good : C.muted) + '">●</span> ' + (LV.at ? LV.count : "–") + '</button>';
+        html += '<button onclick="AppActions.toggleLive()" aria-label="En vivo" title="Jugadores conectados" style="height:40px;padding:0 12px;border-radius:999px;border:1px solid ' + (LV.open ? C.good : "transparent") + ';background:rgba(255,255,255,0.08);color:' + C.text + ';cursor:pointer;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px"><span style="width:8px;height:8px;border-radius:50%;background:' + (LV.count > 0 ? C.good : C.muted) + (LV.count > 0 ? ";box-shadow:0 0 8px " + C.good : "") + '"></span>' + (LV.at ? LV.count : "–") + '</button>';
       }
       var unreadCount = pendingNotificationCount();
-      html += '<button onclick="AppActions.toggleNotifications()" style="position:relative;background:transparent;border:1px solid ' + C.line + ';color:' + C.text + ';cursor:pointer;font-size:14px;padding:6px 9px;border-radius:8px">' + (unreadCount ? '<span class="bell-wiggle">🔔</span>' : '🔔') + (unreadCount ? '<span style="position:absolute;top:-4px;right:-4px;background:' + C.danger + ';color:#fff;font-size:9px;font-weight:700;border-radius:10px;padding:1px 4px;min-width:14px;text-align:center">' + unreadCount + '</span>' : '') + '</button>';
+      html += '<button onclick="AppActions.toggleNotifications()" aria-label="Notificaciones" style="' + rb + '"><span' + (unreadCount ? ' class="bell-wiggle"' : '') + ' style="display:flex">' + uiIcon("bell", 20) + '</span>' + (unreadCount ? '<span style="position:absolute;top:1px;right:-1px;background:' + C.danger + ';color:#fff;font-size:10px;font-weight:800;border-radius:10px;padding:1px 5px;min-width:16px;text-align:center;box-shadow:0 0 0 2px #0F2048">' + unreadCount + '</span>' : '') + '</button>';
     }
-    html += '<button onclick="AppActions.toggleLang()" style="background:transparent;border:1px solid ' + C.line + ';color:' + (state.lang === "en" ? (theme ? theme.accent : C.accent) : C.muted) + ';cursor:pointer;font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:8px" class="mono">' + (state.lang === "en" ? "ES" : "EN") + '</button>';
+    html += '<button onclick="AppActions.toggleLang()" aria-label="Idioma" style="' + rb + ';font-size:12px;font-weight:700;color:' + (state.lang === "en" ? (theme ? theme.accent : C.accent) : C.text) + '">' + (state.lang === "en" ? "ES" : "EN") + '</button>';
     html += '</div></div>';
     if (state.notificationsOpen) html += renderNotificationsPanel();
     if (liveState().open) html += renderLivePanel();
@@ -2790,11 +2835,13 @@
       html += '<div style="text-align:center;padding:60px;color:' + C.muted + '">Cargando...</div>';
     } else if (state.tab === "inicio") {
       html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">';
-      html += '<div style="font-size:22px;color:' + C.text + ';font-weight:700">' + t("Hola,") + ' ' + esc(state.player.name.split(" ")[0]) + '</div>';
-      html += '<button onclick="AppActions.refreshSessions()" style="font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid ' + C.line + ';background:transparent;color:' + C.muted + ';cursor:pointer">↻ Actualizar</button>';
+      html += '<div style="font-size:26px;color:' + C.text + ';font-weight:800;letter-spacing:-0.01em">' + t("Hola,") + ' ' + esc(state.player.name.split(" ")[0]) + '</div>';
+      html += '<button onclick="AppActions.refreshSessions()" aria-label="' + t("Actualizar") + '" title="' + t("Actualizar") + '" style="width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,0.08);color:' + C.muted + ';cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0">' + uiIcon("refresh", 18) + '</button>';
       html += '</div>';
       html += renderTodayMatchCard();
-      html += '<div style="display:flex;flex-direction:column;gap:14px">' + sessionCard("lunes") + sessionCard("miercoles") + '</div>';
+      var rsel = reservaSelType();
+      html += reservaSelectorHtml(rsel);
+      html += sessionCard(rsel);
       html += renderDelegateSection();
       html += renderSelfCapture("lunes") + renderSelfCapture("miercoles");
     } else if (state.tab === "ranking") {
@@ -2824,18 +2871,18 @@
     html += renderAnnouncement();
     html += renderTorneoPodios();
 
-    html += '<div style="display:flex;border-top:1px solid rgba(120,150,205,0.14);background:linear-gradient(180deg, rgba(19,27,44,0.92), rgba(11,17,28,0.98));padding:6px 4px calc(6px + env(safe-area-inset-bottom, 0px))">';
-    var tabs = [["inicio", "Reserva", "🎟️"], ["canchas", "Canchas", "🎾"], ["ranking", "Ranking", "🏆"], ["reglas", "Reglas", "📋"], ["perfil", "Perfil", "👤"]];
+    html += '<div style="display:flex;border-top:1px solid rgba(120,160,255,0.18);background:rgba(8,18,46,0.94);padding:6px 2px calc(6px + env(safe-area-inset-bottom, 0px))">';
+    var tabs = [["inicio", "Reserva", "inicio"], ["canchas", "Canchas", "canchas"], ["ranking", "Ranking", "ranking"], ["reglas", "Reglas", "reglas"], ["perfil", "Perfil", "perfil"]];
     if (state.player && !state.isAdmin) tPreload();
-    tabs.splice(3, 0, ["quiniela", "Quiniela", "🎲"]);
-    if (tVisible()) tabs.splice(4, 0, ["torneo", "Torneo", "🥇"]);
-    if (state.isAdmin) tabs.push(["admin", "Admin", "🛡️"]);
+    tabs.splice(3, 0, ["quiniela", "Quiniela", "quiniela"]);
+    if (tVisible()) tabs.splice(4, 0, ["torneo", "Torneo", "torneo"]);
+    if (state.isAdmin) tabs.push(["admin", "Admin", "admin"]);
     tabs.forEach(function (tab, i) {
       var on = state.tab === tab[0];
       var showWinDot = tab[0] === "ranking" && state.recentWin && state.recentWin.active;
-      html += '<button onclick="AppActions.setTab(\'' + tab[0] + '\')" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;margin:0 2px;background:' + (on ? "rgba(214,242,60,0.09)" : "transparent") + ';border:1px solid ' + (on ? "rgba(214,242,60,0.38)" : "transparent") + ';border-radius:12px;cursor:pointer;color:' + (on ? C.accent : C.muted) + ';position:relative">';
-      html += '<span style="font-size:16px;line-height:1">' + tab[2] + (showWinDot ? '<span title="¡Ganaste tu cancha!" style="position:absolute;top:2px;right:14%;width:8px;height:8px;border-radius:50%;background:' + C.accent + ';border:1.5px solid ' + C.bg + '"></span>' : "") + '</span>';
-      html += '<span style="font-size:9.5px;font-weight:600">' + t(tab[1]) + '</span></button>';
+      html += '<button onclick="AppActions.setTab(\'' + tab[0] + '\')" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;margin:0 1px;background:' + (on ? "rgba(214,242,60,0.12)" : "transparent") + ';border:0;border-radius:12px;cursor:pointer;color:' + (on ? C.accent : C.muted) + ';position:relative;min-height:52px">';
+      html += '<span style="display:flex;position:relative">' + uiIcon(tab[2], 22) + (showWinDot ? '<span title="¡Ganaste tu cancha!" style="position:absolute;top:-2px;right:-3px;width:8px;height:8px;border-radius:50%;background:' + C.accent + ';border:1.5px solid ' + C.bg + '"></span>' : "") + '</span>';
+      html += '<span style="font-size:10px;font-weight:' + (on ? 700 : 500) + '">' + t(tab[1]) + '</span></button>';
     });
     html += '</div>';
     return html;
@@ -3103,7 +3150,6 @@
       var tag = dateKey(oc.date) === todayK ? "hoy" : (t === nextT ? "próxima" : "");
       html += '<button onclick="AppActions.setCourtTab(\'' + t + '\')" style="flex:1;padding:7px 4px;border-radius:9px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.panel2 : "transparent") + ';color:' + (on ? C.accent : C.muted) + ';font-weight:600;font-size:13px;cursor:pointer;line-height:1.25">' + metas()[t].label + '<div style="font-size:10.5px;font-weight:500;opacity:0.9">' + dTxt + (tag ? ' · ' + tag : '') + '</div></button>';
     });
-    html += '<button onclick="AppActions.refreshCanchas()" title="Actualizar" style="padding:0 12px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.muted + ';cursor:pointer;font-size:15px">↻</button>';
     html += '</div>';
 
     var type = state.courtTab;
@@ -3306,7 +3352,6 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     html += '<div style="font-size:19px;font-weight:800;line-height:1.2;margin-bottom:10px">' + a.title + '</div>';
     if (a.image) html += '<img src="' + a.image + '" alt="" style="width:100%;max-height:min(46vh,420px);object-fit:cover;object-position:center 20%;border-radius:12px;display:block;border:1px solid ' + C.line + '">';
     html += '<div style="font-size:15px;line-height:1.45;margin:12px 4px 14px;color:' + C.text + '">' + a.text + '</div>';
-    if (a.share) html += waShareBtn("AppActions.shareAnnouncement()", "margin-bottom:8px");
     html += '<button onclick="AppActions.closeAnnouncement()" style="width:100%;padding:12px;border-radius:11px;border:none;background:' + ac + ';color:' + C.bg + ';font-weight:800;font-size:14px;cursor:pointer">' + a.button + '</button>';
     html += '</div></div>';
     return html;
@@ -3753,7 +3798,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       if (ins.sorpresa) lines.push('<div>😱 <b>La sorpresa:</b> ' + esc(ins.sorpresa.opcion) + ' en "' + esc(ins.sorpresa.titulo) + '". Solo ' + ins.sorpresa.pct + '% lo vio venir.</div>');
       if (ins.mayor_premio) lines.push('<div>💰 <b>Mayor premio:</b> ' + esc(ins.mayor_premio.nombre) + ' se llevó ' + ins.mayor_premio.premio + ' 🪙.</div>');
       if (ins.favorito) lines.push('<div>🤝 <b>El favorito de la liga:</b> ' + esc(ins.favorito.opcion) + ' en "' + esc(ins.favorito.titulo) + '" (' + ins.favorito.pct + '% de los votos). ' + (ins.favorito.acerto ? "Acertó." : "No acertó.") + '</div>');
-      h += qCard('<div class="hd" style="font-size:12px;letter-spacing:1.3px;color:' + C.muted + ';margin-bottom:8px">📊 RESUMEN DE LA JORNADA</div><div style="font-size:13px;line-height:1.7">' + lines.join("") + '</div><div style="font-size:11px;color:' + C.muted + ';margin-top:8px">' + ins.apuestas + ' apuestas · ' + ins.apostado + ' 🪙 apostadas · ' + ins.pagado + ' 🪙 pagadas</div>' + waShareBtn("QuinActions.shareJornada()", "margin-top:12px"), "border-color:" + C.accent);
+      h += qCard('<div class="hd" style="font-size:12px;letter-spacing:1.3px;color:' + C.muted + ';margin-bottom:8px">📊 RESUMEN DE LA JORNADA</div><div style="font-size:13px;line-height:1.7">' + lines.join("") + '</div><div style="font-size:11px;color:' + C.muted + ';margin-top:8px">' + ins.apuestas + ' apuestas · ' + ins.apostado + ' 🪙 apostadas · ' + ins.pagado + ' 🪙 pagadas</div>', "border-color:" + C.accent);
     } else if (r.status !== "liquidada") {
       h += qCard('<div style="font-size:12.5px;color:' + C.muted + ';line-height:1.5">' + (qIsOpen(r) ? 'Los porcentajes de cada predicción se ven cuando tú ya apostaste en ella. Los nombres se ven al cierre de apuestas (' + qFmtClose(r.closes_at).replace(/\.$/, "") + ').' : 'Las apuestas cerraron. El resumen de la jornada sale cuando se liquide.') + '</div>');
     }
@@ -3975,18 +4020,6 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   window.QuinActions = {
     tab: function (t2) { var Q = qState(); Q.tab = t2; Q.msg = ""; render(); },
     jornada: function (rid) { qLoadJornada(rid); },
-    shareJornada: function () {
-      var Q = qState(), D = Q.jr && Q.jr.data, ins = D && D.ins;
-      var r = (Q.rounds || []).filter(function (x) { return Q.jr && x.id === Q.jr.rid; })[0];
-      if (!ins || !ins.apuestas || !r) return;
-      var L = [];
-      if (ins.mejor_ojo) L.push("🎯 Mejor ojo: " + ins.mejor_ojo.nombres.join(", ") + " (" + ins.mejor_ojo.aciertos + " de " + ins.mejor_ojo.de + ")");
-      if (ins.sorpresa) L.push("😱 La sorpresa: " + ins.sorpresa.opcion + ' en "' + ins.sorpresa.titulo + '". Solo ' + ins.sorpresa.pct + "% lo vio venir.");
-      if (ins.mayor_premio) L.push("💰 Mayor premio: " + ins.mayor_premio.nombre + " se llevó " + ins.mayor_premio.premio + " 🪙");
-      if (ins.favorito) L.push("🤝 El favorito de la liga: " + ins.favorito.opcion + ' en "' + ins.favorito.titulo + '" (' + ins.favorito.pct + "% de los votos). " + (ins.favorito.acerto ? "Acertó." : "No acertó."));
-      try { useCount("events", "whatsapp_resumen_quiniela"); } catch (e) {}
-      openWhatsAppShare(jornadaShareText("Quiniela · Resumen de la jornada", sessionSubtitle(r.session_type, String(r.session_date).slice(0, 10)), L, ins.apuestas + " apuestas · " + ins.apostado + " 🪙 apostadas · " + ins.pagado + " 🪙 pagadas"));
-    },
     scope: function (s2) { qState().scope = s2; render(); },
     pick: function (mid, key) { var Q = qState(); Q.sel[mid] = Object.assign({ stake: 25 }, Q.sel[mid], { opt: key }); render(); },
     stake: function (mid, n) { var Q = qState(); Q.sel[mid] = Object.assign({ stake: 25 }, Q.sel[mid], { stake: n }); render(); },
@@ -4277,7 +4310,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
 
     html += '<div style="margin-top:20px;padding-top:16px;border-top:1px solid ' + C.line + ';text-align:center">';
     html += '<button onclick="AppActions.logout()" style="width:100%;padding:11px;border-radius:9px;border:1px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';font-weight:600;font-size:13.5px;cursor:pointer">' + t("⎋ Salir") + '</button>';
-    html += '<div class="mono" onclick="AppActions.showStreakDebug()" style="text-align:center;font-size:10px;color:' + C.muted + ';margin-top:10px;cursor:pointer">v2026.11.02-a</div>';
+    html += '<div class="mono" onclick="AppActions.showStreakDebug()" style="text-align:center;font-size:10px;color:' + C.muted + ';margin-top:10px;cursor:pointer">v2026.12.14-a</div>';
     html += '</div>';
     return html;
   }
@@ -8555,6 +8588,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       if (box && mine) box.scrollTop = mine.offsetTop - box.clientHeight / 2 + mine.offsetHeight / 2;
     },
     setCourtTab: function (t) { state.courtTab = t; render(); },
+    setReservaSel: function (t) { state.reservaSel = t; render(); },
     loadPaymentOverride: function (occKey) {
       sb.from("monday_payment_overrides").select("*").eq("session_date", occKey).maybeSingle().then(function (res) {
         state.paymentOverrides[occKey] = res.data ? { groups: res.data.groups } : { groups: null };
@@ -8737,8 +8771,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       state.annManual = {
         id: "notif-" + n.id, kicker: "📊 RESUMEN DE LA JORNADA",
         title: (type === "lunes" ? "Lunes · Court X" : "Miércoles · The District") + " · " + fmtShort(new Date(date + "T12:00:00")),
-        text: '<div style="text-align:left;line-height:1.6">' + html + '</div>', image: null, button: "Cerrar",
-        share: jornadaShareText("Resumen de la jornada", sessionSubtitle(type, date), lines.filter(function (ln) { return !/^Quedaste /.test(ln); }))
+        text: '<div style="text-align:left;line-height:1.6">' + html + '</div>', image: null, button: "Cerrar"
       };
       render();
     },
@@ -9022,11 +9055,6 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       }
       if (!state.adminNotifySelected.length) { window.alert("Elige al menos un jugador."); return; }
       send(state.adminNotifySelected);
-    },
-    shareAnnouncement: function () {
-      var a = activeAnnouncement(); if (!a || !a.share) return;
-      try { useCount("events", "whatsapp_resumen_jornada"); } catch (e) {}
-      openWhatsAppShare(a.share);
     },
     closeAnnouncement: function () {
       if (state.annManual) { state.annManual = null; render(); return; }
