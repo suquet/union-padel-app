@@ -1475,7 +1475,13 @@
     eyeoff: '<path d="M3 3l18 18M10.6 6.2A9.8 9.8 0 0112 6c6.4 0 10 6 10 6a17 17 0 01-3.2 3.9M6.5 7.6C3.9 9.3 2 12 2 12s3.6 6 10 6c1.5 0 2.8-.3 4-.8M9.9 9.9a3 3 0 004.2 4.2"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
-    arrowleft: '<path d="M19 12H5M11 6l-6 6 6 6"/>'
+    arrowleft: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    arrowup: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    arrowdown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    minus: '<path d="M6 12h12"/>',
+    chart: '<path d="M5 20V12M12 20V5M19 20V9"/>',
+    chevdown: '<path d="M6 9l6 6 6-6"/>',
+    chevup: '<path d="M6 15l6-6 6 6"/>'
   };
   function uiIcon(name, size) {
     size = size || 20;
@@ -1683,9 +1689,6 @@
     });
 
     if (state.tab === "ranking" && !state.rankingScrolled) {
-      var box = document.getElementById("ranking-scroll");
-      var mine = document.getElementById("my-rank-row");
-      if (box && mine) box.scrollTop = mine.offsetTop - box.clientHeight / 2 + mine.offsetHeight / 2;
       state.rankingScrolled = true;
     } else if (rankScrollTop != null) {
       var newRankBox = document.getElementById("ranking-scroll");
@@ -2887,8 +2890,7 @@
 
   function renderPublicResults() {
     var html = '<div style="margin-bottom:12px">';
-    html += '<button onclick="AppActions.togglePublicResults()" style="width:100%;padding:10px;border-radius:9px;border:1px solid ' + C.line + ';background:' + C.panel + ';color:' + C.text + ';font-weight:600;font-size:13px;cursor:pointer;display:flex;justify-content:space-between;align-items:center">';
-    html += '<span>📊 ' + t("Resultados de la semana") + '</span><span style="color:' + C.muted + ';font-size:12px">' + (state.showPublicResults ? "▲ " + t("ocultar") : "▼ " + (state.lang === "en" ? "view" : "ver")) + '</span></button>';
+    html += '<button onclick="AppActions.togglePublicResults()" style="width:100%;min-height:50px;border-radius:16px;border:1px solid rgba(120,160,255,0.3);background:rgba(255,255,255,0.06);color:' + C.text + ';font-weight:600;font-size:15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:0 16px"><span style="display:flex;align-items:center;gap:10px"><span style="color:' + C.accent + ';display:flex">' + uiIcon("chart", 20) + '</span>' + t("Resultados de la semana") + '</span><span style="color:' + C.muted + ';display:flex">' + uiIcon(state.showPublicResults ? "chevup" : "chevdown", 20) + '</span></button>';
     if (!state.showPublicResults) { html += '</div>'; return html; }
 
     html += '<div style="margin-top:8px;padding:12px;background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px">';
@@ -2927,31 +2929,58 @@
     return html;
   }
 
+  function rankDeltaHtml(r) {
+    var isRecent = r.rankUpdatedAt && state.latestSessionClosedAt && r.rankUpdatedAt >= state.latestSessionClosedAt - 60000;
+    var base = 'display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:700;';
+    if (r.previousRank == null || r.previousRank === r.rank || !isRecent) {
+      return '<span title="se mantuvo esta semana" style="' + base + 'color:' + C.muted + ';font-weight:500">' + uiIcon("minus", 14) + '</span>';
+    }
+    if (r.rank < r.previousRank) return '<span title="subió" style="' + base + 'color:' + C.good + '">' + uiIcon("arrowup", 14) + (r.previousRank - r.rank) + '</span>';
+    return '<span title="bajó" style="' + base + 'color:' + C.danger + '">' + uiIcon("arrowdown", 14) + (r.rank - r.previousRank) + '</span>';
+  }
+
   function renderRanking() {
     qCosEnsure();
-    var myPos = null;
-    if (state.ranking && state.ranking.list) {
-      state.ranking.list.forEach(function (r, i) { if (normalizeName(r.name) === normalizeName(state.player.name)) myPos = i + 1; });
-    }
-    var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="hd" style="font-size:17px">' + t("Ranking") + '</div>';
-    html += '<div style="display:flex;align-items:center;gap:8px">';
-    if (state.ranking) html += '<div style="font-size:11px;color:' + C.muted + '">' + (state.lang === "en" ? "Updated " : "Actualizado ") + fmtRelative(new Date(state.ranking.updatedAt)) + '</div>';
-    html += '<button onclick="AppActions.refreshRanking()" style="font-size:11px;padding:4px 9px;border-radius:7px;border:1px solid ' + C.line + ';background:transparent;color:' + C.muted + ';cursor:pointer">↻</button>';
-    html += '</div></div>';
+    var myPos = null, list = (state.ranking && state.ranking.list) || [];
+    var meN = normalizeName(state.player.name);
+    list.forEach(function (r, i) { if (normalizeName(r.name) === meN) myPos = i + 1; });
+    var html = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><div style="font-size:26px;font-weight:800;letter-spacing:-0.01em">' + t("Ranking") + '</div>';
+    if (state.ranking) html += '<div style="font-size:12px;color:' + C.muted + '">' + (state.lang === "en" ? "Updated " : "Actualizado ") + fmtRelative(new Date(state.ranking.updatedAt)) + '</div>';
+    html += '</div>';
     if (myPos) {
-      html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:8px 12px;border-radius:9px;background:' + C.panel2 + ';border:1px solid ' + C.accent + '">';
-      html += '<span style="font-size:12.5px">' + t("Tú estás en el lugar") + ' <span class="mono" style="color:' + C.accent + ';font-weight:700">#' + myPos + '</span></span>';
-      html += '<button onclick="AppActions.jumpToMe()" style="font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid ' + C.accent + ';background:transparent;color:' + C.accent + ';cursor:pointer">' + t("Ir a mi lugar") + '</button></div>';
+      html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 10px 14px;border-radius:16px;border:1.5px solid ' + C.accent + ';background:rgba(214,242,60,0.08);margin-bottom:10px">';
+      html += '<span style="font-size:14px">' + t("Tú estás en el lugar") + ' <span class="mono" style="color:' + C.accent + ';font-weight:800;font-size:17px">#' + myPos + '</span></span>';
+      html += '<button onclick="AppActions.jumpToMe()" style="min-height:36px;padding:0 14px;border-radius:12px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap">' + t("Ir a mi lugar") + uiIcon("arrowdown", 16) + '</button></div>';
     }
     html += renderPublicResults();
-    if (!state.ranking || !state.ranking.list || !state.ranking.list.length) {
-      html += '<div style="color:' + C.muted + ';font-size:13.5px;padding:20px;text-align:center;background:' + C.panel + ';border-radius:12px">Todavía no hay ranking cargado.</div>';
-    } else {
-      html += '<div id="ranking-scroll" style="max-height:min(68vh,600px);overflow-y:auto;background:' + C.panel + ';border-radius:12px;border:1px solid ' + C.line + '">';
-      state.ranking.list.forEach(function (r, i) {
-        var mine = normalizeName(r.name) === normalizeName(state.player.name);
-        html += '<div ' + (mine ? 'id="my-rank-row"' : "") + ' onclick="AppActions.viewProfile(\'' + esc(r.name).replace(/'/g, "\\'") + '\')" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 14px;' + (i < state.ranking.list.length - 1 ? "border-bottom:1px solid " + C.line : "") + ';background:' + (mine ? C.panel2 : "transparent") + '">';
-        html += '<div class="hd mono" style="font-size:16px;width:28px;color:' + C.accent + '">' + r.rank + '</div><div style="flex:1;font-size:14px">' + qNameHtml(r.name) + participationBadgeHtml(r.name) + '</div>' + rankArrow(r) + '</div>';
+    if (!list.length) {
+      html += '<div style="color:' + C.muted + ';font-size:13.5px;padding:20px;text-align:center;background:' + C.panel + ';border-radius:18px">Todavía no hay ranking cargado.</div>';
+      return html;
+    }
+    var openProf = function (r) { return 'onclick="AppActions.viewProfile(\'' + esc(r.name).replace(/'/g, "\\'") + '\')"'; };
+    // podio (solo si hay al menos 3)
+    var rest = list;
+    if (list.length >= 3) {
+      var order = [1, 0, 2], heights = [112, 140, 104];
+      html += '<div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:12px">';
+      order.forEach(function (idx, k) {
+        var r = list[idx], first = idx === 0, mine = normalizeName(r.name) === meN;
+        html += '<div ' + (mine ? 'id="my-rank-row" ' : '') + openProf(r) + ' style="cursor:pointer;flex:1;min-width:0;min-height:' + heights[k] + 'px;border-radius:18px;border:' + (first || mine ? "1.5px solid " + C.accent : "1px solid rgba(120,160,255,0.22)") + ';background:' + (first ? "#162C63" : C.panel) + ';display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:10px 6px;text-align:center;gap:4px;box-sizing:border-box">';
+        if (first) html += '<span style="color:' + C.accent + ';display:flex">' + uiIcon("torneo", 22) + '</span>';
+        html += '<div class="mono" style="width:' + (first ? 38 : 32) + 'px;height:' + (first ? 38 : 32) + 'px;border-radius:50%;background:' + (first ? C.accent : C.panel2) + ';color:' + (first ? C.bg : "#9CC4F5") + ';display:flex;align-items:center;justify-content:center;font-weight:800;font-size:' + (first ? 16 : 14) + 'px">' + r.rank + '</div>';
+        html += '<div style="font-size:12.5px;line-height:1.25;font-weight:600;max-width:100%;overflow-wrap:anywhere;' + (mine ? "color:" + C.accent : "") + '">' + qNameHtml(r.name) + '</div>';
+        html += rankDeltaHtml(r) + '</div>';
+      });
+      html += '</div>';
+      rest = list.slice(3);
+    }
+    if (rest.length) {
+      html += '<div id="ranking-scroll" style="background:' + C.panel + ';border:1px solid rgba(120,160,255,0.22);border-radius:20px;padding:2px 0;overflow:hidden">';
+      rest.forEach(function (r, i) {
+        var mine = normalizeName(r.name) === meN;
+        html += '<div ' + (mine ? 'id="my-rank-row" ' : '') + openProf(r) + ' style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:9px 14px;font-size:14px;' + (mine ? "background:rgba(214,242,60,0.10);box-shadow:inset 0 0 0 1.5px " + C.accent + ";border-radius:14px;margin:2px 4px;" : (i ? "border-top:1px solid rgba(120,160,255,0.14);" : "")) + '">';
+        html += '<span class="mono" style="width:30px;height:30px;border-radius:10px;background:' + (mine ? C.accent : "rgba(255,255,255,0.07)") + ';color:' + (mine ? C.bg : C.muted) + ';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none">' + r.rank + '</span>';
+        html += '<span style="flex:1;min-width:0;overflow-wrap:anywhere;' + (mine ? "font-weight:700;color:" + C.accent : "") + '">' + qNameHtml(r.name) + participationBadgeHtml(r.name) + '</span>' + rankDeltaHtml(r) + '</div>';
       });
       html += '</div>';
     }
@@ -8654,9 +8683,8 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       render();
     },
     jumpToMe: function () {
-      var box = document.getElementById("ranking-scroll");
       var mine = document.getElementById("my-rank-row");
-      if (box && mine) box.scrollTop = mine.offsetTop - box.clientHeight / 2 + mine.offsetHeight / 2;
+      if (mine && mine.scrollIntoView) mine.scrollIntoView({ block: "center", behavior: "smooth" });
     },
     setCourtTab: function (t) { state.courtTab = t; render(); },
     setReservaSel: function (t) { state.reservaSel = t; render(); },
