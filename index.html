@@ -3139,13 +3139,14 @@
   }
 
   function renderCanchas() {
-    var html = '<div style="display:flex;gap:8px;margin-bottom:14px">';
     var occL = canchasOccurrence("lunes"), occM = canchasOccurrence("miercoles"), nextT = occL.date <= occM.date ? "lunes" : "miercoles", todayK = dateKey(state.now);
+    var html = '<div style="display:flex;gap:4px;background:rgba(8,18,46,0.55);border:1px solid rgba(120,160,255,0.18);border-radius:18px;padding:4px;margin-bottom:12px">';
     ["lunes", "miercoles"].forEach(function (t) {
       var on = state.courtTab === t, oc = t === "lunes" ? occL : occM;
-      var dTxt = oc.date.toLocaleDateString(uiLocale(), { day: "numeric", month: "short" }).replace(".", "");
-      var tag = dateKey(oc.date) === todayK ? "hoy" : (t === nextT ? "próxima" : "");
-      html += '<button onclick="AppActions.setCourtTab(\'' + t + '\')" style="flex:1;padding:7px 4px;border-radius:9px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.panel2 : "transparent") + ';color:' + (on ? C.accent : C.muted) + ';font-weight:600;font-size:13px;cursor:pointer;line-height:1.25">' + metas()[t].label + '<div style="font-size:10.5px;font-weight:500;opacity:0.9">' + dTxt + (tag ? ' · ' + tag : '') + '</div></button>';
+      var dTxt = oc.date.toLocaleDateString(uiLocale(), { day: "numeric" });
+      var mTxt = oc.date.toLocaleDateString(uiLocale(), { month: "short" }).replace(".", "");
+      var tag = dateKey(oc.date) === todayK ? "Hoy" : (t === nextT ? "Próxima" : "");
+      html += '<button onclick="AppActions.setCourtTab(\'' + t + '\')" aria-pressed="' + (on ? "true" : "false") + '" style="flex:1;min-width:0;min-height:54px;border-radius:14px;border:1.5px solid ' + (on ? C.accent : "transparent") + ';background:' + (on ? C.panel2 : "transparent") + ';color:' + C.text + ';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:0 4px"><span style="font-weight:700;font-size:15px">' + metas()[t].label + ' ' + dTxt + '</span><span style="font-size:12px;font-weight:600;color:' + (tag ? C.accent : C.muted) + '">' + (tag ? tag + " · " : "") + mTxt + '</span></button>';
     });
     html += '</div>';
 
@@ -3171,46 +3172,46 @@
 
     var precedingInfo = precedingSessionInfo(type, occ.date);
     if (precedingInfo && !precedingInfo.closed) {
-      html += '<div style="width:100%;padding:9px 12px;margin-bottom:12px;border-radius:9px;background:' + C.panel2 + ';border:1px solid #F2C94C;font-size:11.5px;color:#F2C94C;text-align:center">⚠️ Estas canchas todavía no están confirmadas — pueden cambiar según los resultados del ' + precedingInfo.otherLabel + '.</div>';
+      html += '<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 11px;margin-bottom:10px;border-radius:14px;background:rgba(242,201,76,0.10);border:1px solid rgba(242,201,76,0.5);font-size:11.5px;line-height:1.35;color:#F2C94C"><span style="margin-top:1px">' + uiIcon("alert", 16) + '</span><span>Aún sin confirmar: pueden cambiar según los resultados del ' + precedingInfo.otherLabel + '.</span></div>';
     }
 
     if (!courts.length && !waitlist.length) {
       html += '<div style="color:' + C.muted + ';font-size:13.5px;padding:20px;text-align:center;background:' + C.panel + ';border-radius:12px">Aún no hay confirmados para esta sesión.</div>';
     } else {
+      var chipC = function (ic, txt, col) { return '<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.07);border-radius:999px;padding:5px 10px;font-size:12px;color:' + (col || C.text) + ';font-weight:500"><span style="display:flex;color:' + (col || C.muted) + '">' + uiIcon(ic, 14) + '</span>' + txt + '</span>'; };
+      var mm = metas()[type];
+      html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">' + chipC("pin", esc(mm.venue)) + chipC("clock", "8:00–9:30 PM") + chipC("users", String(confirmedList.length), C.accent) + '</div>';
+      var myN = state.player ? normalizeName(state.player.name) : "";
       html += '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px">';
       courts.forEach(function (court, i) {
         var pending = court.length < 4;
-        html += '<div class="card" style="background:' + C.panel + ';border:1px solid ' + (pending ? C.line : C.line) + ';border-radius:12px;padding:12px;min-width:0;' + (pending ? "opacity:0.55" : "") + '">';
-        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
-        html += '<div class="hd mono" style="font-size:13px;color:' + C.accent + '">CANCHA ' + String.fromCharCode(65 + i) + '</div>';
-        if (pending) html += '<span style="font-size:9.5px;color:#F2C94C;border:1px dashed #F2C94C;padding:2px 6px;border-radius:20px;font-weight:600">pendiente</span>';
+        var mine = !!myN && court.some(function (c) { return normalizeName(c.name) === myN; });
+        html += '<div class="card" style="background:' + (mine ? "linear-gradient(180deg, rgba(214,242,60,0.10), rgba(26,50,112,0.55))" : C.panel) + ' !important;border:' + (mine ? "1.5px solid " + C.accent : "1px solid " + C.line) + ' !important;border-radius:18px;padding:10px 12px;min-width:0;' + (pending ? "opacity:0.6;border-style:dashed !important" : "") + '">';
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px">';
+        html += '<div style="font-size:14px;font-weight:800;color:' + C.accent + ';letter-spacing:0.02em">Cancha ' + String.fromCharCode(65 + i) + '</div>';
+        if (mine) html += '<span style="background:' + C.accent + ';color:' + C.bg + ';border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800;white-space:nowrap">Tu cancha</span>';
+        else if (pending) html += '<span style="font-size:10.5px;color:#F2C94C;font-weight:600">pendiente</span>';
         html += '</div>';
-        court.forEach(function (c) {
+        court.forEach(function (c, ci) {
           var live = state.ranking && state.ranking.list ? state.ranking.list.filter(function (r) { return normalizeName(r.name) === normalizeName(c.name); })[0] : null;
           var shownRank = live ? live.rank : c.rank;
           var badge = live && live.pendingDropCount > 0 ? ' <span title="tiene una bajada de cancha pendiente" style="color:' + C.danger + ';font-size:10px">↓</span>' : "";
-          html += '<div style="display:flex;justify-content:space-between;gap:6px;font-size:13px;padding:4px 0"><span style="min-width:0;overflow-wrap:break-word">' + esc(c.name) + badge + participationBadgeHtml(c.name, { returning: true }) + '</span><span class="mono" style="color:' + C.muted + ';flex:0 0 auto">' + (shownRank == null ? "—" : shownRank) + '</span></div>';
+          var isMe = !!myN && normalizeName(c.name) === myN;
+          html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;padding:4px 0;' + (ci ? "border-top:1px solid rgba(120,160,255,0.14);" : "") + (isMe ? "color:" + C.accent + ";font-weight:700" : "") + '"><span style="min-width:0;overflow-wrap:break-word">' + esc(c.name) + badge + participationBadgeHtml(c.name, { returning: true }) + '</span><span class="mono" style="color:' + C.muted + ';flex:0 0 auto;font-size:12px;font-weight:500">' + (shownRank == null ? "—" : shownRank) + '</span></div>';
         });
-        if (pending) html += '<div style="font-size:10.5px;color:#F2C94C;margin-top:6px">Faltan ' + (4 - court.length) + ' para completar la cancha</div>';
+        if (pending) html += '<div style="font-size:11px;color:#F2C94C;margin-top:6px">Faltan ' + (4 - court.length) + ' para completar</div>';
         html += '</div>';
       });
       html += '</div>';
       if (waitlist.length) {
-        html += '<div class="card" style="background:' + C.panel + ';border:1px dashed #F2C94C;border-radius:12px;padding:12px;margin-top:10px">';
+        html += '<div class="card" style="background:' + C.panel + ';border:1px dashed #F2C94C !important;border-radius:18px;padding:12px;margin-top:10px">';
         html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">';
-        html += '<div class="hd mono" style="font-size:13px;color:#F2C94C">LISTA DE ESPERA</div>';
+        html += '<div style="font-size:14px;font-weight:800;color:#F2C94C">Lista de espera</div>';
         html += '<span style="font-size:9.5px;color:#F2C94C">' + waitlist.length + '</span></div>';
         waitlist.forEach(function (c, i) {
           html += '<div style="display:flex;justify-content:space-between;font-size:13px;padding:4px 0"><span class="mono" style="color:' + C.muted + '">' + (i + 1) + '.</span><span style="flex:1;padding-left:6px">' + esc(c.name) + '</span><span class="mono" style="color:' + C.muted + '">' + (c.rank == null ? "—" : c.rank) + '</span></div>';
         });
         html += '</div>';
-      }
-      if (state.settings.paymentsVisible) {
-        if (type === "lunes") {
-          if (courts.length) html += renderMondayPayments(confirmedList, Math.floor(confirmedList.length / 4), occ.key);
-        } else if (courts.length) {
-          html += '<div style="font-size:11.5px;color:' + C.muted + ';text-align:center;padding:10px 8px">💳 The District cobra $32 CAD directo a cada jugador.</div>';
-        }
       }
     }
     return html;
