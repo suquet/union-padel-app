@@ -2341,11 +2341,11 @@
     { k: "constante", e: "🎯", n: "Constante", d: "Semanas seguidas jugando", tiers: [4, 8, 12], f: function (c) { return c.weeks; } },
     { k: "remontada", e: "🚀", n: "Remontada", d: "Lugares subidos en una sola jornada", tiers: [3, 6, 10], f: function (c) { return c.jump; } },
     { k: "doble", e: "🌗", n: "Doble sede", d: "Jugar en Court X y en The District", tiers: [2], f: function (c) { return c.venues; } },
-    { k: "slayer", e: "🗡️", n: "King Slayer", d: "Quedar arriba del #1 de tu cancha (el mejor rankeado)", tiers: [1, 3, 5], f: function (c) { return c.slayer; } },
+    { k: "slayer", e: "🗡️", n: "King Slayer", d: "Ganarle al #1 de la Cancha A (el mejor rankeado)", tiers: [1, 3, 5], f: function (c) { return c.slayer; } },
     { k: "cloacas", e: "🚽", n: "Rey de las cloacas", d: "Quedar en último lugar (4°)", tiers: [4, 8, 12], f: function (c) { return c.lasts; } },
     { k: "sinultimo", e: "🛡️", n: "Sin último lugar", d: "10 partidos seguidos sin quedar 4°", tiers: [10], f: function (c) { return c.noLastRun; } }
   ];
-  // King Slayer: cuenta las jornadas en que quedaste arriba del #1 de tu cancha (el jugador mejor rankeado en esa cancha esa jornada).
+  // King Slayer: cuenta las jornadas en que, jugando en la Cancha A, quedaste arriba del #1 de esa cancha (el jugador mejor rankeado ahí esa jornada).
   function ensureSlayer(rows) {
     state.slayerData = state.slayerData || {};
     var dates = {};
@@ -2383,7 +2383,7 @@
       (rows || []).forEach(function (r) {
         var D = state.slayerData[r.session_type + "|" + r.session_date];
         var g = D && D.courts[r.court_index];
-        if (!g || !r.position) return;
+        if (!g || !r.position || Number(r.court_index) !== 0) return;
         var ranked = g.filter(function (p) { return p.rank != null; });
         if (ranked.length < 2) return;
         var top = ranked.reduce(function (a, b) { return b.rank < a.rank ? b : a; });
