@@ -43,7 +43,7 @@ const SESSION_OVERRIDES = {
 };
 
 // Fechas sin pádel (feriados). Mantener sincronizado con index.html y la tabla skipped_sessions.
-const NO_SESSION_DATES = { "lunes|2026-10-12": "Thanksgiving" };
+const NO_SESSION_DATES = { "lunes|2026-10-12": "Thanksgiving", "miercoles|2026-12-23": "Sin quórum (Navidad)" };
 
 function normalizeName(n) { return (n || "").toLowerCase().trim().replace(/\s+/g, " "); }
 
