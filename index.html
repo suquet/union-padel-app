@@ -1481,7 +1481,16 @@
     minus: '<path d="M6 12h12"/>',
     chart: '<path d="M5 20V12M12 20V5M19 20V9"/>',
     chevdown: '<path d="M6 9l6 6 6-6"/>',
-    chevup: '<path d="M6 15l6-6 6 6"/>'
+    chevup: '<path d="M6 15l6-6 6 6"/>',
+    trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    medal: '<circle cx="12" cy="15" r="5"/><path d="M8.5 3l2.7 6.2M15.5 3l-2.7 6.2"/>',
+    history: '<path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8M3 3v5h5M12 8v4l3 2"/>',
+    vs: '<path d="M14.5 4.5h5v5M19.5 4.5L10 14M9.5 19.5h-5v-5M4.5 19.5L14 10"/>',
+    settings: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    logout: '<path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4M15 8l4 4-4 4M19 12H9"/>',
+    ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+    hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
+    book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h10"/>'
   };
   function uiIcon(name, size) {
     size = size || 20;
@@ -3311,12 +3320,24 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       ["🤝", "Convivencia", "Ambiente respetuoso siempre — con jugadores, personal del club y el comité.<br>🎉 Nada de celebraciones excesivas.<br><br>En controversias se le da el beneficio de la duda a quien esté más cerca de la jugada; si no hay consenso, mejor no alargar la discusión.<br><br>🚩 2 desafíos por sesión (repetir el punto).<br>📣 Anuncia el marcador seguido para evitar broncas."],
       ["👥", "Comité organizador", "Mauricio Caso<br>Manuel Gonzalez Graf<br>Patrick Suquet<br>Pablo Cuevas"]
     ];
-    var html = '<div class="hd" style="font-size:17px;margin-bottom:14px">' + (state.lang === "en" ? "League Rules" : "Reglas de la liga") + '</div>';
-    rules.forEach(function (r) {
-      html += '<div style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px;padding:14px;margin-bottom:12px">';
-      html += '<div style="display:flex;align-items:center;gap:8px;font-weight:600;color:' + C.accent + ';margin-bottom:4px"><span style="font-size:16px">' + r[0] + '</span>' + r[1] + '</div><div style="color:' + C.muted + ';font-size:13.5px;line-height:1.6">' + r[2] + '</div></div>';
+    var RULE_ICONS = { "📍": "pin", "🎯": "ranking", "📱": "phone", "📅": "calplus", "🚫": "ban", "💳": "card", "⏳": "hourglass", "⏰": "clock", "🎾": "canchas", "📊": "chart", "📉": "arrowdown", "⏱️": "clock", "🤝": "users", "👥": "users" };
+    var open = state.reglaOpen == null ? 0 : state.reglaOpen;
+    var html = '<div style="font-size:26px;font-weight:800;letter-spacing:-0.01em">' + t("Reglas de la liga") + '</div>';
+    html += '<div style="font-size:12px;color:' + C.muted + ';margin:2px 0 12px">Lo esencial arriba; toca una regla para ver el detalle</div>';
+    var chip = function (ic, txt) { return '<span style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.07);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:500"><span style="color:' + C.accent + ';display:flex">' + uiIcon(ic, 14) + '</span>' + txt + '</span>'; };
+    html += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">' + chip("clock", "Abre 9:45 PM") + chip("ban", "Cancela: vie / lun 12:00") + chip("card", "$34 · $32 CAD") + '</div>';
+    rules.forEach(function (r, i) {
+      var on = open === i;
+      var body = r[2].replace(/(🎾|📈|🤝|🥇|🙅|🎟️|🩹|🎉|🚩|📣)\s?/g, "• ");
+      html += '<div style="background:' + C.panel + ';border:1px solid ' + (on ? C.accent : C.line) + ';border-radius:14px;margin-bottom:7px;overflow:hidden">';
+      html += '<button onclick="AppActions.toggleRegla(' + i + ')" aria-expanded="' + on + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:none;padding:10px 12px;color:' + C.text + ';cursor:pointer">';
+      html += '<span style="flex:none;width:30px;height:30px;border-radius:10px;background:rgba(214,242,60,0.12);color:' + C.accent + ';display:flex;align-items:center;justify-content:center">' + uiIcon(RULE_ICONS[r[0]] || "reglas", 17) + '</span>';
+      html += '<span style="flex:1;font-size:13.5px;font-weight:700">' + r[1] + '</span>';
+      html += '<span style="flex:none;color:' + (on ? C.accent : C.muted) + ';display:flex">' + uiIcon(on ? "chevup" : "chevdown", 16) + '</span></button>';
+      if (on) html += '<div style="padding:0 14px 14px 52px;color:' + C.muted + ';font-size:13.5px;line-height:1.6">' + body + '</div>';
+      html += '</div>';
     });
-    html += '<a href="data:application/pdf;base64,' + REGLAMENTO_PDF_B64 + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;padding:13px;border-radius:12px;border:1px solid ' + C.accent + ';background:' + C.panel2 + ';color:' + C.accent + ';font-weight:600;font-size:13.5px;text-decoration:none">📄 ' + (state.lang === "en" ? "View / download full rulebook PDF (Spanish)" : "Ver / descargar el reglamento completo en PDF") + '</a>';
+    html += '<a href="data:application/pdf;base64,' + REGLAMENTO_PDF_B64 + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:12px;border-radius:14px;border:1px solid ' + C.accent + ';background:transparent;color:' + C.accent + ';font-weight:700;font-size:13.5px;text-decoration:none">' + uiIcon("book", 16) + (state.lang === "en" ? "View / download full rulebook PDF (Spanish)" : "Ver / descargar el reglamento completo en PDF") + '</a>';
     return html;
   }
 
@@ -3452,7 +3473,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     try { st = JSON.parse(localStorage.getItem("unionpadel_game_stats") || "{}") || {}; } catch (e) { st = {}; }
     var sub = t("NIVEL") + " " + (st.level || 2) + "/7" + (st.best ? " · ★ " + st.best : "") + (st.wins ? " · " + t("Ganados") + " " + st.wins : "");
     var html = '<div class="card" style="display:flex;align-items:center;gap:12px;background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px;padding:11px 14px;margin-top:12px">';
-    html += '<span style="font-size:22px;flex:none">🎾</span>';
+    html += '<span style="flex:none;display:flex">' + ballSvg(26) + '</span>';
     html += '<div style="flex:1;min-width:0"><div class="hd mono" style="font-size:12px;letter-spacing:1.4px;font-weight:800">' + t("PÁDEL DE") + ' <span style="color:' + C.accent + '">' + t("BOLSILLO") + '</span></div>';
     html += '<div class="mono" style="font-size:10.5px;color:' + C.muted + ';margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + sub + '</div></div>';
     html += '<button onclick="AppActions.openPadelGame()" style="flex:none;padding:8px 16px;border-radius:9px;border:1px solid ' + C.accent + ';background:transparent;color:' + C.accent + ';font-weight:700;font-size:12.5px;cursor:pointer">' + t("Jugar") + ' ▸</button>';
@@ -3560,7 +3581,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   function renderSeasonCard() {
     loadSeason();
     var card = function (inner) { return '<div class="card" style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px;padding:14px;margin-top:12px">' + inner + '</div>'; };
-    var head = '<div class="hd" style="font-size:13px;color:' + C.muted + ';margin-bottom:8px">🎾 MI TEMPORADA</div>';
+    var head = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="width:30px;height:30px;border-radius:10px;background:rgba(214,242,60,0.12);color:' + C.accent + ';display:flex;align-items:center;justify-content:center">' + uiIcon("canchas", 17) + '</span><span style="font-size:13.5px;font-weight:700">Mi temporada</span></div>';
     if (!state.seasonRows) return card(head + '<div style="color:' + C.muted + ';font-size:12.5px;text-align:center;padding:10px">Cargando...</div>');
     var S = seasonStats(state.seasonRows);
     if (!S.n) return card(head + '<div style="color:' + C.muted + ';font-size:12.5px;text-align:center;padding:10px">Todavía no tienes juegos registrados. Aquí verás tu temporada conforme juegues.</div>');
@@ -3651,9 +3672,9 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   }
   function renderPerfil() {
     var tab = state.perfilTab === "honor" ? "honor" : "perfil";
-    var strip = '<div style="display:flex;gap:8px;margin-bottom:12px">' + [["perfil", "👤 Mi perfil"], ["honor", "🏛️ Hall of Fame"]].map(function (x) {
+    var strip = '<div style="display:flex;background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:999px;padding:3px;margin-bottom:12px">' + [["perfil", "Mi perfil", "perfil"], ["honor", "Hall of Fame", "torneo"]].map(function (x) {
       var on = x[0] === tab;
-      return '<button onclick="AppActions.setPerfilTab(\'' + x[0] + '\')" style="flex:1;padding:10px;border-radius:10px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.accent : "transparent") + ';color:' + (on ? C.bg : C.text) + ';font-weight:800;font-size:12.5px;cursor:pointer">' + x[1] + '</button>';
+      return '<button onclick="AppActions.setPerfilTab(\'' + x[0] + '\')" style="flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:999px;border:none;background:' + (on ? C.accent : "transparent") + ';color:' + (on ? C.bg : C.muted) + ';font-weight:' + (on ? 800 : 600) + ';font-size:12.5px;cursor:pointer">' + uiIcon(x[2], 15) + x[1] + '</button>';
     }).join("") + '</div>';
     return strip + (tab === "honor" ? renderHonor() : renderPerfilMain());
   }
@@ -4176,14 +4197,20 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   };
 
   // ---------- Secciones plegables del Perfil ----------
+  var PERFIL_FOLD_ICONS = [["🔔", "bell"], ["📈", "trend"], ["🏓", "history"], ["🔮", "vs"], ["⚙️", "settings"], ["🏅", "medal"]];
   function perfilFold(id, title, summary, inner, raw) {
     var open = !!(state.perfilFolds && state.perfilFolds[id]);
-    var h = '<div style="margin-top:12px;' + (raw && open ? "" : "") + '">';
-    h += '<button onclick="AppActions.togglePerfilFold(\'' + id + '\')" aria-expanded="' + open + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:' + C.panel + ';border:1px solid ' + (open ? C.accent : C.line) + ';border-radius:12px;padding:13px 14px;color:' + C.text + ';cursor:pointer">';
-    h += '<span class="hd" style="font-size:13px;flex:none">' + title + '</span>';
-    h += '<span style="flex:1;min-width:0;text-align:right;font-size:12px;color:' + C.muted + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + summary + '</span>';
-    h += '<span style="flex:none;color:' + C.muted + ';font-size:12px">' + (open ? "▾" : "▸") + '</span></button>';
-    if (open) h += raw ? '<div style="margin-top:8px">' + inner + '</div>' : '<div style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px;padding:14px;margin-top:8px">' + inner + '</div>';
+    var ico = "chart";
+    for (var k = 0; k < PERFIL_FOLD_ICONS.length; k++) {
+      if (title.indexOf(PERFIL_FOLD_ICONS[k][0]) === 0) { ico = PERFIL_FOLD_ICONS[k][1]; title = title.slice(PERFIL_FOLD_ICONS[k][0].length).replace(/^\s+/, ""); break; }
+    }
+    var h = '<div style="margin-top:8px">';
+    h += '<button onclick="AppActions.togglePerfilFold(\'' + id + '\')" aria-expanded="' + open + '" style="width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:' + C.panel + ';border:1px solid ' + (open ? C.accent : C.line) + ';border-radius:14px;padding:10px 12px;color:' + C.text + ';cursor:pointer">';
+    h += '<span style="flex:none;width:30px;height:30px;border-radius:10px;background:rgba(214,242,60,0.12);color:' + C.accent + ';display:flex;align-items:center;justify-content:center">' + uiIcon(ico, 17) + '</span>';
+    h += '<span style="flex:none;font-size:13.5px;font-weight:700">' + title + '</span>';
+    h += '<span style="flex:1;min-width:0;text-align:right;font-size:11.5px;color:' + C.muted + ';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + summary + '</span>';
+    h += '<span style="flex:none;color:' + (open ? C.accent : C.muted) + ';display:flex">' + uiIcon(open ? "chevup" : "chev", 16) + '</span></button>';
+    if (open) h += raw ? '<div style="margin-top:8px">' + inner + '</div>' : '<div style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:14px;padding:14px;margin-top:8px">' + inner + '</div>';
     return h + '</div>';
   }
   function renderWeekHighlightsCard() {
@@ -4231,25 +4258,25 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       myEntry = state.ranking.list.filter(function (r) { return normalizeName(r.name) === normalizeName(p.name); })[0];
     }
     var rank = myEntry ? myEntry.rank : null;
-    var html = '<div style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:14px;padding:20px;text-align:center">';
-    qCosEnsure(); var qc = qCosOf(p.name);
-    html += qFrameWrap(renderAvatarCircle(56, p.avatar_image, avatarEmoji, initials), qc && qc.f);
-    html += '<div style="font-size:17px;font-weight:600;margin-top:12px">' + qNameHtml(p.name) + '</div>';
-    if (qc && qc.t) html += '<div style="color:' + C.muted + ';font-size:12px;margin-top:2px">' + esc(qc.t) + '</div>';
-    html += '<div style="color:' + C.muted + ';font-size:13px;margin-top:2px">' + esc(p.phone) + (p.email ? " · " + esc(p.email) : "") + '</div>';
-    html += '<div style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:' + C.panel2 + '">🏆 <span style="font-size:13px">' + t("Rank actual:") + ' ' + (rank == null ? t("sin ranking") : rank) + '</span></div>';
     var myStats = statsFor(p.name, state.player && state.player.id);
-    if (myStats && (myStats.streak >= STREAK_MIN_TO_SHOW || myStats.milestone)) {
-      html += '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center">';
-      if (myStats.streak >= STREAK_MIN_TO_SHOW) {
-        html += '<div class="mono" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:' + C.panel2 + ';font-size:12px;font-weight:700;color:' + C.accent + '">🔥 x' + myStats.streak + ' <span style="font-weight:500;color:' + C.muted + '">' + t("semanas seguidas") + '</span></div>';
-      }
-      if (myStats.milestone) {
-        html += '<div style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;background:' + C.panel2 + ';font-size:12px;font-weight:700;color:' + C.accent + '">🏅 ' + myStats.milestone + ' ' + t("partidos") + '</div>';
-      }
-      html += '</div>';
-    }
-    html += '<div style="margin-top:12px"><button onclick="AppActions.viewProfile(\'' + esc(p.name).replace(/'/g, "\\'") + '\')" style="padding:9px 16px;border-radius:9px;border:1px solid ' + C.accent + ';background:transparent;color:' + C.accent + ';font-weight:600;font-size:12.5px;cursor:pointer">🎴 Ver mi tarjeta</button></div></div>';
+    var earnedB = state.myBadges && state.myBadges.list ? state.myBadges.list.filter(function (b) { return b.level > 0; }).length : null;
+    var totalB = state.myBadges && state.myBadges.list ? state.myBadges.list.length : null;
+    qCosEnsure(); var qc = qCosOf(p.name);
+    var html = '<div style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:16px;padding:14px">';
+    html += '<div style="display:flex;align-items:center;gap:12px">';
+    html += '<div style="flex:none">' + qFrameWrap(renderAvatarCircle(56, p.avatar_image, avatarEmoji, initials), qc && qc.f) + '</div>';
+    html += '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis">' + qNameHtml(p.name) + '</div>';
+    if (qc && qc.t) html += '<div style="color:' + C.muted + ';font-size:11.5px;margin-top:1px">' + esc(qc.t) + '</div>';
+    html += '<div style="color:' + C.muted + ';font-size:11.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.phone) + (p.email ? " · " + esc(p.email) : "") + '</div></div>';
+    html += '<div style="flex:none;text-align:right"><div class="mono" style="color:' + C.accent + ';font-size:26px;font-weight:800;line-height:1">' + (rank == null ? "—" : "#" + rank) + '</div><div style="font-size:11px;color:' + C.muted + ';margin-top:3px">' + (rank == null ? t("sin ranking") : "Rank actual") + '</div></div>';
+    html += '</div>';
+    var tile = function (v, l, hi) { return '<div style="flex:1;background:' + C.panel2 + ';border-radius:12px;padding:9px 4px;text-align:center"><div class="mono" style="font-size:18px;font-weight:800;color:' + (hi ? C.accent : C.text) + '">' + v + '</div><div style="font-size:10.5px;color:' + C.muted + ';margin-top:1px">' + l + '</div></div>'; };
+    html += '<div style="display:flex;gap:6px;margin-top:12px">';
+    html += tile(myStats ? myStats.streak : "—", "Racha (sem.)", myStats && myStats.streak >= STREAK_MIN_TO_SHOW);
+    html += tile(myStats ? myStats.totalPlayed : "—", "Jornadas", false);
+    html += tile(earnedB == null ? "—" : earnedB + "/" + totalB, "Insignias", false);
+    html += '</div>';
+    html += '<button onclick="AppActions.viewProfile(\'' + esc(p.name).replace(/'/g, "\\'") + '\')" style="width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:11px;border:1px solid ' + C.accent + ';background:transparent;color:' + C.accent + ';font-weight:700;font-size:12.5px;cursor:pointer">Ver mi tarjeta ' + uiIcon("chev", 14) + '</button></div>';
 
     var unreadPerfil = pendingNotificationCount();
     var __o = html; html = "";
@@ -4314,7 +4341,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       html = __e + perfilFold("evol", "📈 Mi evolución en el ranking", "#" + myEntry.rank + " " + rankArrow(myEntry), html, false);
     }
 
-    if (state.myBadges && state.myBadges.list) html += '<div style="margin-top:12px">' + renderBadgesCard(state.myBadges.list, "🏅 MIS INSIGNIAS", true) + '</div>';
+    if (state.myBadges && state.myBadges.list) html += perfilFold("insignias", "🏅 Mis insignias", earnedB + "/" + totalB, renderBadgesCard(state.myBadges.list, "Todas", true), true);
     var __g = html; html = "";
     if (!state.myResultsLoaded) {
       html += '<div style="color:' + C.muted + ';font-size:12.5px;text-align:center;padding:10px">' + t("Cargando...") + '</div>';
@@ -4376,14 +4403,14 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
 
     html += '<div style="margin-top:16px">';
     if (state.isAdmin) {
-      html += '<div style="background:' + C.panel2 + ';border:1px solid ' + C.accent2 + ';border-radius:12px;padding:12px;font-size:13px">' + t("🛡 Eres administrador — usa la pestaña Admin.") + '</div>';
+      html += '<div style="background:' + C.panel2 + ';border:1px solid ' + C.accent2 + ';border-radius:12px;padding:12px;font-size:13px">' + '<span style="display:flex;align-items:center;gap:8px"><span style="color:' + C.accent + ';display:flex">' + uiIcon("admin", 16) + '</span>Eres administrador — usa la pestaña Admin.</span>' + '</div>';
     } else {
       html += '<div style="color:' + C.muted + ';font-size:12.5px;text-align:center;padding:8px">' + t("Solo los administradores designados en la base de datos ven la pestaña Admin.") + '</div>';
     }
     html += '</div>';
 
     html += '<div style="margin-top:20px;padding-top:16px;border-top:1px solid ' + C.line + ';text-align:center">';
-    html += '<button onclick="AppActions.logout()" style="width:100%;padding:11px;border-radius:9px;border:1px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';font-weight:600;font-size:13.5px;cursor:pointer">' + t("⎋ Salir") + '</button>';
+    html += '<button onclick="AppActions.logout()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:11px;border:none;background:transparent;color:' + C.danger + ';font-weight:600;font-size:13.5px;cursor:pointer">' + uiIcon("logout", 16) + t("Salir") + '</button>';
     html += '<div class="mono" onclick="AppActions.showStreakDebug()" style="text-align:center;font-size:10px;color:' + C.muted + ';margin-top:10px;cursor:pointer">v2026.12.14-a</div>';
     html += '</div>';
     return html;
@@ -9221,6 +9248,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       try { localStorage.setItem(annSeenKey(a), "1"); } catch (e) {}
       render();
     },
+    toggleRegla: function (i) { state.reglaOpen = state.reglaOpen === i ? -1 : i; render(); },
     togglePerfilFold: function (id) { state.perfilFolds = state.perfilFolds || {}; state.perfilFolds[id] = !state.perfilFolds[id]; render(); },
     setPerfilTab: function (t2) { state.perfilTab = t2 === "honor" ? "honor" : "perfil"; render(); },
     closeHighlightPhoto: function () { state.highlightPhotoOpen = false; render(); },
