@@ -1490,7 +1490,13 @@
     logout: '<path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4M15 8l4 4-4 4M19 12H9"/>',
     ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
     hourglass: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
-    book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h10"/>'
+    book: '<path d="M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h10"/>',
+    ticket: '<path d="M4 8a2 2 0 012-2h12a2 2 0 012 2v2a2 2 0 100 4v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2a2 2 0 100-4z"/><path d="M13 7v10"/>',
+    megaphone: '<path d="M4 10v4h3l8 4V6L7 10zM19 9a4 4 0 010 6"/>',
+    x: '<path d="M6 6l12 12M18 6L6 18"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 9v11M3 9h18M12 9c-2-4-6-4-5-1.5M12 9c2-4 6-4 5-1.5"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2-.5-2.5-1.5M12 6.5V8M12 16v1.5"/>'
   };
   function uiIcon(name, size) {
     size = size || 20;
@@ -2514,7 +2520,7 @@
     html += '<div><div class="mono" style="font-size:20px;font-weight:700">' + (n ? (sum / n).toFixed(2) : "—") + '</div><div style="font-size:10px;color:' + C.muted + '">Promedio</div></div></div>';
     html += '<div style="display:flex;gap:6px;margin-bottom:12px">' + [["games", "📅 Partidos"], ["vs", "⚔️ Contra cada jugador"]].map(function (b) { var on = H.tab === b[0]; return '<button onclick="AppActions.setHistTab(\'' + b[0] + '\')" style="flex:1;padding:9px 4px;border-radius:9px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.panel2 : "transparent") + ';color:' + (on ? C.accent : C.muted) + '">' + b[1] + '</button>'; }).join("") + '</div>';
     if (H.tab === "games") {
-      html += '<div style="font-size:11px;color:' + C.muted + ';margin-bottom:6px">👆 Toca un partido para ver con quién jugaste y cómo quedó cada quien.</div><div class="card" style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px;padding:6px 14px">';
+      html += '<div style="font-size:11px;color:' + C.muted + ';margin-bottom:6px">Toca un partido para ver con quién jugaste y cómo quedó cada quien.</div><div class="card" style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px;padding:6px 14px">';
       var lastMonth = "";
       H.rows.forEach(function (r, i) {
         var d = new Date(r.session_date + "T12:00:00"), mk = r.session_date.slice(0, 7);
@@ -3537,7 +3543,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
           html += '<span style="font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:20px;background:' + badgeColor3[r.position] + ';color:' + C.bg + '">' + r.position + '°</span><span style="color:' + C.muted + ';font-size:13px">›</span>';
           html += '</div>';
         });
-        html += '<div style="font-size:10.5px;color:' + C.muted + ';margin-top:6px">👆 Toca un partido para ver con quién jugó.</div>';
+        html += '<div style="font-size:10.5px;color:' + C.muted + ';margin-top:6px">Toca un partido para ver con quién jugó.</div>';
         html += '<button onclick="AppActions.openHistory(\'' + esc(pm.name).replace(/'/g, "\\'") + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid ' + C.accent + ';background:transparent;color:' + C.accent + ';font-size:12px;font-weight:600;cursor:pointer">📜 Historial completo y contra cada jugador →</button>';
         html += '</div>';
       }
@@ -3927,20 +3933,20 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     return best;
   }
   function qIsOpen(r) { return !!(r && r.status === "abierta" && Date.now() < new Date(r.closes_at).getTime()); }
-  function qCard(inner, extra) { return '<div class="card" style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:12px;padding:14px;margin-top:12px;' + (extra || "") + '">' + inner + '</div>'; }
+  function qCard(inner, extra) { return '<div class="card" style="background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:14px;padding:14px;margin-top:10px;' + (extra || "") + '">' + inner + '</div>'; }
   function qOptLabel(m, key) { var o = (m.options || []).filter(function (x) { return x.key === key; })[0]; return o ? o.label : key; }
   function renderQuinielaTabs() {
     var Q = qState();
-    return '<div style="display:flex;gap:6px;margin-bottom:4px">' + [["apostar", "🎲 Apostar"], ["mis", "🧾 Mías"], ["jornada", "📊 Jornada"], ["tabla", "🏆 Tabla"], ["tienda", "🎁 Tienda"]].map(function (x) {
+    return '<div style="display:flex;gap:5px;margin-bottom:4px">' + [["apostar", "Apostar", "quiniela"], ["mis", "Mías", "receipt"], ["jornada", "Jornada", "chart"], ["tabla", "Tabla", "torneo"], ["tienda", "Tienda", "gift"]].map(function (x) {
       var on = Q.tab === x[0];
-      return '<button onclick="QuinActions.tab(\'' + x[0] + '\')" style="flex:1;padding:9px 0;border-radius:10px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.accent : "transparent") + ';color:' + (on ? C.bg : C.text) + ';font-weight:800;font-size:10.5px;cursor:pointer;white-space:nowrap">' + x[1] + '</button>';
+      return '<button onclick="QuinActions.tab(\'' + x[0] + '\')" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:12px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.accent : "transparent") + ';color:' + (on ? C.bg : C.muted) + ';font-weight:' + (on ? 800 : 600) + ';font-size:10.5px;cursor:pointer;white-space:nowrap">' + uiIcon(x[2], 17) + x[1] + '</button>';
     }).join("") + '</div>';
   }
   function renderQuinielaBalance() {
     var Q = qState(), w = Q.wallet, gain = 0;
     ((Q.board && Q.board.semana) || []).forEach(function (x) { if (state.player && x.player_id === state.player.id) gain = x.value; });
     var emoji = w && w.name_emoji ? ' ' + esc(w.name_emoji) : "";
-    return '<div style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(242,193,78,.18),rgba(242,193,78,.04));border:1.5px solid #F2C14E;border-radius:14px;padding:12px 14px;margin-top:10px"><div style="font-size:30px">🪙</div><div style="flex:1"><div style="font-size:11px;color:' + C.muted + ';letter-spacing:1.2px">TU SALDO</div><span class="mono" style="font-size:28px;font-weight:800;color:#F2C14E">' + (w ? w.balance : "–") + '</span> <span style="color:' + C.muted + ';font-size:12px">monedas</span></div><div style="text-align:right"><div style="font-size:11px;color:' + C.muted + '">Últimos 7 días</div><div class="mono" style="font-weight:800;color:' + (gain >= 0 ? C.good : C.danger) + '">' + (gain > 0 ? "+" : "") + gain + '</div></div></div>';
+    return '<div style="display:flex;align-items:center;gap:12px;background:' + C.panel + ';border:1px solid #F2C14E;border-radius:16px;padding:12px 14px;margin-top:10px"><div style="flex:none;width:40px;height:40px;border-radius:12px;background:rgba(242,193,78,.15);color:#F2C14E;display:flex;align-items:center;justify-content:center">' + uiIcon("coin", 24) + '</div><div style="flex:1"><div style="font-size:11.5px;color:' + C.muted + '">Tu saldo</div><span class="mono" style="font-size:26px;font-weight:800;color:#F2C14E">' + (w ? w.balance : "–") + '</span> <span style="color:' + C.muted + ';font-size:12px">monedas</span></div><div style="text-align:right"><div style="font-size:11px;color:' + C.muted + '">Últimos 7 días</div><div class="mono" style="font-weight:800;font-size:15px;color:' + (gain >= 0 ? C.good : C.danger) + '">' + (gain > 0 ? "+" : "") + gain + '</div></div></div>';
   }
   function renderQuinielaApostar() {
     var Q = qState(), r = qOpenRound(), h = "";
@@ -4068,7 +4074,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   }
   function renderQuiniela() {
     var Q = qState(); qLoad(false);
-    var h = '<div class="hd" style="font-size:16px;margin-bottom:10px">🎲 Quiniela</div>';
+    var h = '<div style="font-size:26px;font-weight:800;letter-spacing:-0.01em;margin-bottom:10px">Quiniela</div>';
     if (Q.err) return h + qCard('<div style="font-size:13px;color:' + C.muted + ';line-height:1.5">' + esc(Q.err) + '</div>');
     if (!Q.loaded) return h + qCard('<div style="color:' + C.muted + ';font-size:12.5px;text-align:center;padding:14px">Cargando...</div>');
     h += renderQuinielaTabs() + renderQuinielaBalance();
@@ -4078,7 +4084,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     var Q = qState(); qLoad(false);
     if (Q.err) return qCard('<div style="font-size:13px;color:' + C.muted + '">' + esc(Q.err) + ' Corre crear-quiniela.sql en Supabase.</div>');
     if (!Q.loaded) return qCard('<div style="color:' + C.muted + ';font-size:12.5px;text-align:center;padding:14px">Cargando...</div>');
-    var h = '<div class="hd" style="font-size:15px;margin:4px 0 2px">🎲 Quiniela · administración</div><div style="font-size:12px;color:' + C.muted + ';line-height:1.45">Abre las predicciones cuando ya estén las canchas de la jornada, y liquídalas después de capturar los resultados.</div>';
+    var h = '<div class="hd" style="font-size:15px;margin:4px 0 2px">Quiniela · administración</div><div style="font-size:12px;color:' + C.muted + ';line-height:1.45">Abre las predicciones cuando ya estén las canchas de la jornada, y liquídalas después de capturar los resultados.</div>';
     if (Q.msg) h += '<div style="margin-top:10px;padding:10px 12px;border-radius:10px;background:' + C.panel2 + ';border:1px solid ' + C.line + ';font-size:12.5px">' + esc(Q.msg) + '</div>';
     ["lunes", "miercoles"].forEach(function (type) {
       var meta = metas()[type], round = Q.rounds.filter(function (r) { return r.session_type === type && String(r.session_date).slice(0, 10) === meta.key; })[0];
@@ -4089,7 +4095,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
           inner += '<div style="font-size:11.5px;color:' + C.muted + ';margin-top:6px;line-height:1.4">Se sincroniza sola con las canchas reales cada minuto mientras tengas el app abierto. Si alguien cancela, se anula y se devuelve al instante.</div>';
           var nm = qNewMarkets(type, round.id);
           if (nm.length) inner += '<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(242,193,78,.10);border:1px solid #F2C14E;font-size:12.5px;line-height:1.45">⚠️ Las canchas cambiaron desde que abriste la quiniela. Faltan ' + nm.length + ' predicción(es) para las canchas actuales:<br><span style="color:' + C.muted + '">' + nm.map(function (m) { return esc(m.title); }).join(" · ") + '</span><button onclick="QuinActions.adminAddMarkets(\'' + type + '\',\'' + round.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:none;background:#F2C14E;color:' + C.bg + ';font-weight:800;font-size:12.5px;cursor:pointer">➕ Agregar predicciones nuevas</button></div>';
-          inner += '<button onclick="QuinActions.adminCheck()" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.text + ';font-weight:700;font-size:12px;cursor:pointer">🔄 Revisar y sincronizar ahora</button>';
+          inner += '<button onclick="QuinActions.adminCheck()" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.line + ';background:transparent;color:' + C.text + ';font-weight:700;font-size:12px;cursor:pointer">Revisar y sincronizar ahora</button>';
         }
         if (round.status !== "liquidada") inner += '<button onclick="QuinActions.adminSettle(\'' + round.id + '\')" style="width:100%;margin-top:10px;padding:10px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:800;font-size:13px;cursor:pointer">💰 Liquidar (pagar según resultados)</button>';
         inner += '<button onclick="QuinActions.adminCancel(\'' + round.id + '\')" style="width:100%;margin-top:8px;padding:9px;border-radius:9px;border:1px solid ' + C.danger + ';background:transparent;color:' + C.danger + ';font-weight:700;font-size:12px;cursor:pointer">Cancelar y devolver las monedas</button>';
@@ -4101,7 +4107,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
         else {
           inner += '<div style="font-size:12px;color:' + C.muted + ';margin-top:6px">Se abrirán ' + mk.length + ' predicciones: ' + mk.map(function (m) { return esc(m.title); }).join(" · ") + '</div>';
           inner += '<div style="font-size:12px;color:' + C.muted + ';margin-top:10px">Cierre de apuestas (hora de Toronto):</div><input id="qCloses-' + type + '" type="datetime-local" value="' + def + '" style="width:100%;margin-top:4px;padding:9px 10px;border-radius:8px;border:1px solid ' + C.line + ';background:' + C.panel2 + ';color:' + C.text + ';font-size:13px">';
-          inner += '<button onclick="QuinActions.adminOpen(\'' + type + '\')" style="width:100%;margin-top:10px;padding:10px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:800;font-size:13px;cursor:pointer">🎲 Abrir quiniela de esta jornada</button>';
+          inner += '<button onclick="QuinActions.adminOpen(\'' + type + '\')" style="width:100%;margin-top:10px;padding:10px;border-radius:9px;border:none;background:' + C.accent + ';color:' + C.bg + ';font-weight:800;font-size:13px;cursor:pointer">Abrir quiniela de esta jornada</button>';
         }
       }
       h += qCard(inner);
@@ -4423,17 +4429,17 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
   var ADMIN_GROUPS = [
-    { k: "sesiones", l: "Sesiones", e: "🎟️", v: [["confirmaciones", "Confirmaciones"], ["canchas", "Canchas"], ["resultados", "Resultados"]] },
-    { k: "liga", l: "Liga", e: "🏆", v: [["ranking", "Ranking"], ["jugadores", "Jugadores"]].concat(TORNEO_ACTIVO ? [["torneo", "Torneo"]] : [], [["quiniela", "Quiniela"]]) },
-    { k: "analisis", l: "Análisis", e: "📊", v: [["ocupacion", "Ocupación"], ["uso", "Uso de la app"]] },
-    { k: "comunicar", l: "Comunicar", e: "📣", v: [["notificaciones", "Notificaciones"], ["encuesta", "Encuesta"]] }
+    { k: "sesiones", l: "Sesiones", i: "ticket", v: [["confirmaciones", "Confirmaciones"], ["canchas", "Canchas"], ["resultados", "Resultados"]] },
+    { k: "liga", l: "Liga", i: "torneo", v: [["ranking", "Ranking"], ["jugadores", "Jugadores"]].concat(TORNEO_ACTIVO ? [["torneo", "Torneo"]] : [], [["quiniela", "Quiniela"]]) },
+    { k: "analisis", l: "Análisis", i: "chart", v: [["ocupacion", "Ocupación"], ["uso", "Uso de la app"]] },
+    { k: "comunicar", l: "Comunicar", i: "megaphone", v: [["notificaciones", "Notificaciones"], ["encuesta", "Encuesta"]] }
   ];
   function adminGroupOf(view) { return ADMIN_GROUPS.filter(function (g) { return g.v.some(function (x) { return x[0] === view; }); })[0] || ADMIN_GROUPS[0]; }
   function renderAdminNav() {
-    var cur = adminGroupOf(state.adminView), html = '<div style="display:flex;gap:6px;margin-bottom:8px">';
+    var cur = adminGroupOf(state.adminView), html = '<div style="font-size:26px;font-weight:800;letter-spacing:-0.01em;margin-bottom:10px">Admin</div><div style="display:flex;gap:6px;margin-bottom:8px">';
     ADMIN_GROUPS.forEach(function (g) {
       var on = g === cur;
-      html += '<button onclick="AppActions.setAdminGroup(\'' + g.k + '\')" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.panel2 : "transparent") + ';color:' + (on ? C.accent : C.muted) + ';font-weight:700;font-size:11.5px;cursor:pointer"><span style="font-size:16px;line-height:1">' + g.e + '</span>' + g.l + '</button>';
+      html += '<button onclick="AppActions.setAdminGroup(\'' + g.k + '\')" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:12px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.panel2 : "transparent") + ';color:' + (on ? C.accent : C.muted) + ';font-weight:700;font-size:11.5px;cursor:pointer"><span style="display:flex">' + uiIcon(g.i, 18) + '</span>' + g.l + '</button>';
     });
     html += '</div>';
     if (cur.v.length > 1) {
@@ -6673,7 +6679,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   };
 
   // ---------- Admin › Uso: insights del juego y de la app (sin Google Analytics) ----------
-  function usageState() { if (!state.usage) state.usage = { loading: false, sub: "comparar", data: null, at: 0, sessErr: "", err: "" }; return state.usage; }
+  function usageState() { if (!state.usage) state.usage = { loading: false, sub: "app", data: null, at: 0, sessErr: "", err: "" }; return state.usage; }
   function usageFetchAll(table, cols, orderCol) {
     var out = [], page = 0, size = 1000;
     function next() {
@@ -6954,7 +6960,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   var USAGE_DET = [];
   function usageReg(title, label, valTxt, rows, note) { USAGE_DET.push({ title: title || "", label: label, val: valTxt, rows: rows || [], note: note || "" }); return USAGE_DET.length - 1; }
   function usageClk(title, label, valTxt, det, note) { return 'onclick="AppActions.usageDetail(' + usageReg(title, label, valTxt, det, note) + ')"'; }
-  var USAGE_HINT = '<div style="font-size:10px;color:' + C.muted + ';margin-top:5px">👆 Toca una barra para ver el detalle</div>';
+  var USAGE_HINT = '<div style="font-size:10px;color:' + C.muted + ';margin-top:5px">Toca una barra para ver el detalle</div>';
   function usageBars(items, opts) {
     opts = opts || {};
     var max = Math.max(1, Math.max.apply(null, items.map(function (i) { return i.val; })));
@@ -7029,7 +7035,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
     html += usageCard("Minutos por día (14 días)", usageDual(G.days, A.days, { every: 2, title: "Minutos por día" }), "Cada serie a su propia escala.");
     html += usageCard("Jugadores activos por semana", usageDual(G.weeks, A.weeks, { shared: true, title: "Jugadores activos por semana", detNote: "semana desde ese lunes" }), "Semanas que empiezan el lunes indicado.");
     html += usageCard("Día de la semana", usageDual(G.dows, A.dows, { title: "Día de la semana" }), "Sesiones por día. Cada serie a su propia escala.");
-    var secs = D.tabs.filter(function (x) { return x.label !== "admin"; }).map(function (x) { return { label: USAGE_TABS[x.label] || x.label, val: x.val, det: x.det }; });
+    var secs = D.tabs.filter(function (x) { return x.label !== "admin" && x.label !== "juego"; }).map(function (x) { return { label: USAGE_TABS[x.label] || x.label, val: x.val, det: x.det }; });
     if (secs.length) html += usageCard("Tiempo por sección", usageBars(secs, { title: "Tiempo por sección", horizontal: true, fmt: usageDur }), "Sin contar la sección Admin.");
     var rws = X.rows.length ? X.rows.map(function (o, i) {
       return '<div style="display:flex;align-items:center;gap:6px;padding:7px 2px;border-bottom:1px solid ' + C.line + ';font-size:12px"><span class="mono" style="width:20px;color:' + C.muted + ';font-size:10.5px">' + (i + 1) + '</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(o.name) + '</span><span class="mono" style="width:56px;text-align:right;color:' + C.accent + '">' + usageDur(o.g) + '</span><span class="mono" style="width:56px;text-align:right;color:' + C.accent2 + '">' + usageDur(o.a) + '</span><span class="mono" style="width:38px;text-align:right;color:' + C.muted + '">' + o.pct + '%</span></div>';
@@ -7086,10 +7092,10 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
   function renderAdminUsageBody() {
     var U = usageState(), D = U.data, html = '';
     html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="mono" style="font-size:10.5px;color:' + C.muted + '">' + (U.at ? "Leído del servidor a las " + fmtExact(U.at) : "") + '</div><button onclick="AppActions.usageRefresh()" style="font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid ' + C.line + ';background:transparent;color:' + C.muted + ';cursor:pointer">' + (U.loading ? "Cargando…" : "↻ Actualizar") + '</button></div>';
-    html += '<div style="display:flex;gap:6px;margin-bottom:12px">';
-    [["comparar", "⚖️ Comparar"], ["juego", "🎾 Juego"], ["app", "📱 App"], ["global", "🌐 Global"]].forEach(function (s) {
+    html += '<div style="display:flex;background:' + C.panel + ';border:1px solid ' + C.line + ';border-radius:999px;padding:3px;margin-bottom:12px">';
+    [["app", "App"], ["global", "Global"]].forEach(function (s) {
       var on = U.sub === s[0];
-      html += '<button onclick="AppActions.usageSub(\'' + s[0] + '\')" style="flex:1;padding:8px 2px;white-space:nowrap;border-radius:9px;border:1px solid ' + (on ? C.accent : C.line) + ';background:' + (on ? C.panel2 : "transparent") + ';color:' + (on ? C.accent : C.muted) + ';font-weight:600;font-size:11.5px;cursor:pointer">' + s[1] + '</button>';
+      html += '<button onclick="AppActions.usageSub(\'' + s[0] + '\')" style="flex:1;padding:8px 2px;white-space:nowrap;border-radius:999px;border:none;background:' + (on ? C.accent : "transparent") + ';color:' + (on ? C.bg : C.muted) + ';font-weight:' + (on ? 800 : 600) + ';font-size:12px;cursor:pointer">' + s[1] + '</button>';
     });
     html += '</div>';
     if (U.loading && !D) return html + '<div style="color:' + C.muted + ';font-size:13px;padding:24px;text-align:center">Cargando…</div>';
@@ -7100,8 +7106,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       : '';
     var since = D.firstTracked ? "La medición de tiempo empezó el " + new Date(D.firstTracked).toLocaleDateString(uiLocale(), { day: "numeric", month: "long" }) + "; los partidos tienen todo el historial." : "La medición de tiempo empieza desde que se sube esta versión.";
     if (U.sub === "global") { html += renderUsageGlobal(D, U); }
-    else if (U.sub === "comparar") { html += missing; html += renderUsageCompare(D, since); }
-    else if (U.sub === "juego") {
+    else if (false) {
       html += missing;
       html += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">' +
         usageKpi("Partidos jugados", D.matches, D.m1 + " hoy · " + D.m7 + " en 7 días") +
@@ -7147,7 +7152,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
       }).join(""), "Solo cuentan las que siguen en la bandeja (si alguien la borra, ya no aparece).");
 
       html += usageCard("Registros nuevos por semana", usageBars(D.signups, { color: C.accent2, title: "Registros nuevos por semana", detNote: "semana que termina ese día" }), "Semana que termina el día indicado.");
-      if (D.tabs.length) html += usageCard("Tiempo por sección", usageBars(D.tabs.map(function (t) { return { label: USAGE_TABS[t.label] || t.label, val: t.val, det: t.det }; }), { title: "Tiempo por sección", horizontal: true, fmt: usageDur }), "Dónde pasan el tiempo en la app.");
+      if (D.tabs.length) html += usageCard("Tiempo por sección", usageBars(D.tabs.filter(function (t) { return t.label !== "juego"; }).map(function (t) { return { label: USAGE_TABS[t.label] || t.label, val: t.val, det: t.det }; }), { title: "Tiempo por sección", horizontal: true, fmt: usageDur }), "Dónde pasan el tiempo en la app.");
       html += usageCard("Hora a la que entran", usageBars(D.hours, { every: 3, title: "Hora a la que entran" }), "Hora local de cada sesión (0–23).");
       html += usageCard("Día de la semana", usageBars(D.dows, { color: C.accent2, title: "Día de la semana" }));
       var plats = Object.keys(D.plat).map(function (k) { return { label: k, val: D.plat[k], det: D.appRows.filter(function (o) { return (o.plat || "?") === k; }).map(function (o) { return { n: o.name, num: o.secs, v: usageDur(o.secs) }; }).sort(function (a, b) { return b.num - a.num; }) }; }).sort(function (a, b) { return b.val - a.val; });
@@ -7709,7 +7714,7 @@ var REGLAMENTO_PDF_B64 = "JVBERi0xLjcKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMC
           html += '<button onclick="AppActions.editManualName(\'' + c._id + '\',\'' + esc(c.name).replace(/'/g, "\\'") + '\')" style="background:transparent;border:none;color:' + C.accent2 + ';cursor:pointer;font-size:13px">✏️</button>';
         }
         html += '<button onclick="AppActions.togglePaid(\'' + c._id + '\')" style="font-size:10.5px;padding:3px 8px;border-radius:6px;border:1px solid ' + (c.paid ? C.good : C.line) + ';background:transparent;color:' + (c.paid ? C.good : C.muted) + ';cursor:pointer">' + (c.paid ? "pagado" : "marcar pago") + '</button>';
-        html += '<button onclick="AppActions.adminCancel(\'' + c._id + '\')" style="background:transparent;border:none;color:' + C.danger + ';cursor:pointer">✕</button></div>';
+        html += '<button onclick="AppActions.adminCancel(\'' + c._id + '\')" style="background:transparent;border:none;color:' + C.danger + ';cursor:pointer;display:flex;padding:2px">' + uiIcon("x", 16) + '</button></div>';
       });
     }
     html += '</div>';
